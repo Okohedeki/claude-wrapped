@@ -141,7 +141,7 @@ def count_lines(s) -> int:
 def scan_file(args) -> dict:
     """Worker: pull compact records out of one transcript file."""
     path, t0, t1 = args
-    out = {"a": {}, "t": {}, "p": {}, "x": [], "pr": {}, "c": {}, "s": {}}
+    out = {"a": {}, "t": {}, "p": {}, "x": [], "pr": {}, "c": {}, "s": {}, "ti": {}}
     try:
         fh = open(path, encoding="utf-8", errors="replace")
     except OSError:
@@ -157,6 +157,18 @@ def scan_file(args) -> dict:
                 ts = parse_ts(d.get("timestamp", ""))
                 if ts and t0 <= ts < t1 and d.get("prUrl"):
                     out["pr"][d["prUrl"]] = (ts, d.get("prRepository") or "")
+                continue
+            if head.startswith('{"type":"custom-title"') or head.startswith('{"type":"agent-name"'):
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                title = d.get("customTitle") or d.get("agentName")
+                if title and d.get("sessionId"):
+                    rank = 2 if d.get("type") == "custom-title" else 1
+                    prev = out["ti"].get(d["sessionId"])
+                    if prev is None or rank >= prev[1]:
+                        out["ti"][d["sessionId"]] = (str(title)[:80], rank)
                 continue
             if head.startswith('{"type":"') and not head.startswith('{"type":"user"') \
                     and not head.startswith('{"type":"assistant"'):
@@ -233,8 +245,11 @@ def scan_file(args) -> dict:
                         extra = str(inp.get("skill") or "")[:48]
                     elif name in ("Agent", "Task"):
                         extra = str(inp.get("subagent_type") or "general")[:40]
+                    elif name == "WebFetch":
+                        mu = re.match(r"https?://(?:www\.)?([^/:?#]+)", str(inp.get("url") or ""))
+                        extra = mu.group(1).lower()[:60] if mu else ""
                     tid = c.get("id") or f"{mid}:{name}:{ts}"
-                    out["t"][tid] = (ts, name, ext, added, fpath if name in EDIT_TOOLS else "", extra, side)
+                    out["t"][tid] = (ts, name, ext, added, fpath if name in EDIT_TOOLS else "", extra, side, sid)
             elif typ == "user":
                 if side or d.get("isMeta") or d.get("isCompactSummary") or d.get("isVisibleInTranscriptOnly"):
                     continue
@@ -279,7 +294,7 @@ def project_name(cwd: str) -> str:
     if not parts:
         return "/"
     if len(parts) == 1 and parts[0].endswith(":"):
-        return parts[0] + "\\"
+        return parts[0].upper() + " drive"
     return parts[-1]
 
 
@@ -352,6 +367,67 @@ def persona(st: dict) -> dict:
             "traits": traits[:3], "style": best, "vsTypical": vs}
 
 
+def stories(st: dict) -> dict:
+    """Relationship status, place, club and a fallback book. Claude can rewrite the copy (--extras)."""
+    span = max(1, st["spanDays"])
+    show_rate = st["activeDays"] / span
+    interrupt_rate = st["interrupts"] / max(1, st["prompts"])
+    cards = st.get("projectCards") or []
+    tot_h = max(0.1, st["activeHours"])
+    a, b = (cards + [None, None])[:2]
+    if show_rate >= 0.55:
+        rel = ("Basically married", f"You showed up on {round(show_rate * 100)}% of days. Claude knows your coffee order by now.")
+    elif interrupt_rate >= 0.06:
+        rel = ("It's complicated", f"You cut Claude off {st['interrupts']:,} times, and came back every single time.")
+    elif a and b and a["hours"] / tot_h >= 0.2 and b["hours"] / tot_h >= 0.15 and a["hours"] <= 1.6 * b["hours"]:
+        rel = ("Love triangle", f"Your time was split between {a['name']} and {b['name']}, and neither one is giving up.")
+    elif show_rate < 0.25 and st["avgSessionMinutes"] >= 60:
+        rel = ("Long-distance", "You don't talk often, but when you do it's an all-nighter.")
+    elif st["avgSessionMinutes"] < 15:
+        rel = ("Situationship", f"{st['sessions']:,} quick sessions, no labels. It works for you.")
+    else:
+        rel = ("Going steady", f"{st['activeDays']} days together and a {st['longestStreak']}-day streak. Solid.")
+
+    places = {
+        "build": ("A workshop with the lights still on", "workshop"),
+        "read": ("A library reading room after closing", "library"),
+        "shell": ("A server room humming in the dark", "servers"),
+        "delegate": ("An air traffic control tower", "tower"),
+        "research": ("An archive with every drawer pulled open", "archive"),
+        "connect": ("A switchboard where every line is lit", "switchboard"),
+        "explore": ("An observatory on a clear night", "observatory"),
+    }
+    style = st["persona"]["style"]
+    place, scene = places.get(style, places["build"])
+    late = st["lateShare"] >= 0.3
+    place_line = ("Quiet, a little cluttered, and busiest " + ("long after midnight." if late else "when everyone else is out."))
+
+    clubs = {"build": "Builders", "read": "Detectives", "shell": "Operators", "delegate": "Conductors",
+             "research": "Scholars", "connect": "Integrators", "explore": "Explorers"}
+
+    top = cards[0]["name"] if cards else "the Project"
+    if late:
+        title = f"{st['prompts']:,} Prompts After Midnight"
+    elif st["longestStreak"] >= 14:
+        title = f"The {st['longestStreak']}-Day Streak"
+    else:
+        title = f"A Year Inside {top}"
+    genre = (st.get("genres") or [{"name": "building"}])[0]["name"].lower()
+    chapters = []
+    for e in st.get("eras") or []:
+        if e["prompts"] or e["hours"]:
+            name = e["project"] or "Odds and ends"
+            if name == "Scratch sessions":
+                name = "Side quests"
+            chapters.append({"month": e["month"], "title": name, "genre": e["genre"]})
+    return {
+        "relationship": {"status": rel[0], "line": rel[1]},
+        "place": {"name": place, "scene": scene, "line": place_line},
+        "club": clubs.get(style, "Builders"),
+        "book": {"title": title, "subtitle": f"A {genre} story in {len(chapters)} chapters", "chapters": chapters},
+    }
+
+
 def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, quiet: bool) -> dict:
     roots = claude_dirs()
     files = []
@@ -366,7 +442,7 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
         raise SystemExit("Couldn't find Claude Code's data folder (~/.claude/projects). "
                          "Set CLAUDE_CONFIG_DIR if you keep it somewhere else.")
     files.sort(key=lambda f: -os.path.getsize(f))
-    A, T, P, X, PR, C, S = {}, {}, {}, {}, {}, {}, {}
+    A, T, P, X, PR, C, S, TI = {}, {}, {}, {}, {}, {}, {}, {}
     start = time.time()
     done = 0
     with cf.ProcessPoolExecutor(max_workers=workers) as ex:
@@ -381,6 +457,9 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
             for k, v in res["x"]:
                 X.setdefault(k, v)
             PR.update(res["pr"])
+            for k, v in res["ti"].items():
+                if k not in TI or v[1] >= TI[k][1]:
+                    TI[k] = v
             C.update(res["c"])
             for sid, (cwd, ent, times) in res["s"].items():
                 s = S.setdefault(sid, [cwd, ent, set()])
@@ -490,7 +569,10 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
     files_touched = set()
     lines_written = 0
     mix = collections.Counter()
-    for ts, name, ext, added, fpath, extra, side in T.values():
+    fetch_ct = collections.Counter()
+    for ts, name, ext, added, fpath, extra, side, _sid in T.values():
+        if name == "WebFetch" and extra:
+            fetch_ct[extra] += 1
         if name.startswith("mcp__"):
             parts = name.split("__")
             server = parts[1] if len(parts) > 1 else name
@@ -582,6 +664,264 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
                 words[lw] += 1
     slash = collections.Counter(p[4] for p in P.values() if p[4])
 
+    # ------------------------------------------------------------------ V2 stories
+    def rn(name: str) -> str:
+        if name == "Scratch sessions" or not redact:
+            return name
+        return rmap.get(name, "Other project")
+
+    rmap = {n: f"Project {chr(65 + i)}" if i < 26 else "Other project" for i, n in enumerate(ranked)}
+    sess_proj = {sid: project_name(s[0]) for sid, s in sessions.items()}
+    month_keys = []
+    mcur = dt.date(first_day.year, first_day.month, 1)
+    while mcur <= last_day:
+        month_keys.append(mcur.strftime("%Y-%m"))
+        mcur = dt.date(mcur.year + (mcur.month == 12), mcur.month % 12 + 1, 1)
+    mi = {k: i for i, k in enumerate(month_keys)}
+    nm = len(month_keys)
+
+    def month_of(ts: float):
+        return mi.get(local(ts).strftime("%Y-%m"))
+
+    def zeros():
+        return [0] * nm
+
+    # per-session prompts and text
+    sess_texts = collections.defaultdict(list)
+    sess_first = {}
+    for p in sorted(prompts, key=lambda x: x[0]):
+        sess_texts[p[1]].append(p[3])
+        sess_first.setdefault(p[1], p)
+
+    # per-session and per-project tool detail, monthly receipts
+    sess_tools = collections.defaultdict(collections.Counter)
+    sess_calls = collections.Counter()
+    proj_lines = collections.Counter()
+    proj_files = collections.defaultdict(set)
+    proj_tool = collections.defaultdict(collections.Counter)
+    proj_lang = collections.defaultdict(collections.Counter)
+    tool_month = collections.defaultdict(zeros)
+    lang_month = collections.defaultdict(zeros)
+    for ts, name, ext, added, fpath, extra, side, tsid in T.values():
+        if name in PLUMBING or (name.startswith("mcp__") and "__ccd_" in name):
+            continue
+        sess_calls[tsid] += 1
+        label_ = name
+        if name.startswith("mcp__"):
+            server = name.split("__")[1] if name.count("__") else name
+            label_ = "Browser" if any(b in server.lower() for b in BROWSER_SERVERS) else server.replace("_", " ")
+            cat = "explore" if label_ == "Browser" else "connect"
+        elif name in EDIT_TOOLS:
+            cat = "build"
+        elif name in READ_TOOLS:
+            cat = "read"
+        elif name in SHELL_TOOLS:
+            cat = "shell"
+        elif name in AGENT_TOOLS:
+            cat = "delegate"
+        elif name in WEB_TOOLS:
+            cat = "research"
+        else:
+            cat = "other"
+        sess_tools[tsid][cat] += 1
+        m_ = month_of(ts)
+        if m_ is not None:
+            tool_month[label_][m_] += 1
+        pj = sess_proj.get(tsid)
+        if pj:
+            proj_tool[pj][label_] += 1
+        if name in EDIT_TOOLS:
+            lang = EXT_LANG.get(ext, ext.upper() if ext else "Other")
+            if m_ is not None:
+                lang_month[lang][m_] += added
+            if pj:
+                proj_lines[pj] += added
+                proj_lang[pj][lang] += added + 1
+                if fpath:
+                    proj_files[pj].add(fpath.lower())
+
+    proj_month = collections.defaultdict(zeros)
+    for p in prompts:
+        m_ = month_of(p[0])
+        if m_ is not None and p[1] in sess_proj:
+            proj_month[sess_proj[p[1]]][m_] += 1
+
+    def month_name(i: int) -> str:
+        return dt.date(int(month_keys[i][:4]), int(month_keys[i][5:]), 1).strftime("%b")
+
+    # project trading cards
+    rarity = ["Legendary", "Epic", "Rare", "Uncommon", "Common"]
+    cards = []
+    for i, n in enumerate(ranked[:5]):
+        ss = [sid for sid, pj in sess_proj.items() if pj == n]
+        times = sorted(t for sid in ss for t in sessions[sid][2])
+        pm = proj_month.get(n, zeros())
+        cards.append({
+            "name": rn(n), "rarity": rarity[i], "hours": round(proj_active[n] / 3600, 1),
+            "prompts": proj_prompts[n], "sessions": len(ss), "lines": proj_lines[n],
+            "files": len(proj_files[n]),
+            "tool": (proj_tool[n].most_common(1) or [("-", 0)])[0][0],
+            "language": (proj_lang[n].most_common(1) or [("-", 0)])[0][0],
+            "peakMonth": month_name(max(range(nm), key=lambda k: pm[k])) if any(pm) else None,
+            "first": local(times[0]).date().isoformat() if times else None,
+            "last": local(times[-1]).date().isoformat() if times else None,
+            "months": pm,
+        })
+
+    # sessions as "top tracks"
+    def snippet(text: str, n: int = 60) -> str:
+        t = re.sub(r"\s+", " ", text or "").strip()
+        return t if len(t) <= n else t[: n - 1].rsplit(" ", 1)[0] + "…"
+
+    top_sess = []
+    for i, sid in enumerate(sorted(sess_active, key=lambda k: -sess_active[k])[:5]):
+        title = TI.get(sid, (None,))[0] or snippet((sess_first.get(sid) or (0, 0, 0, ""))[3]) or "Untitled session"
+        times = sorted(sessions[sid][2])
+        top_sess.append({
+            "title": f"Session {i + 1}" if redact else title,
+            "project": rn(sess_proj.get(sid, "")),
+            "hours": round(sess_active[sid] / 3600, 1),
+            "prompts": len(sess_texts.get(sid, [])),
+            "calls": sess_calls.get(sid, 0),
+            "date": local(times[0]).date().isoformat(),
+            "days": (local(times[-1]).date() - local(times[0]).date()).days + 1,
+        })
+
+    # work genres: keyword hits in a session's prompts plus what its tools did
+    genre_rules = [
+        ("Building", r"\b(build|add|create|implement|make|feature|scaffold|generate|wire up)\b", "build"),
+        ("Debugging", r"\b(fix|bug|error|broken|crash\w*|fail\w*|issue|debug|traceback|exception|wrong|not working)\b", None),
+        ("Research", r"\b(research|find|compare|look ?up|explain|investigate|search|learn|understand|what is|how does)\b", "research"),
+        ("Design & UI", r"\b(design|ui|ux|css|layout|style|mockup|screen|color|font|animation|visual|logo|page)\b", None),
+        ("Ops & Infra", r"\b(deploy|server|docker|gpu|install|set ?up|config\w*|ci|pipeline|cloud|ssh|disk|drive|env)\b", "shell"),
+        ("Data & ML", r"\b(model|train\w*|dataset|data|inference|weights|eval\w*|fine-?tun\w*|embedding|lora|checkpoint|benchmark)\b", None),
+        ("Writing", r"\b(write|draft|docs?|readme|blog|copy|email|post|article|script|story)\b", None),
+        ("Shipping", r"\b(commit|push|pr|merge|release|publish|ship|launch)\b", None),
+        ("Browsing", r"\b(browser|click|website|open the|screenshot|log ?in)\b", "explore"),
+    ]
+    genre_re = [(g, re.compile(rx, re.I), cat) for g, rx, cat in genre_rules]
+    genre_secs = collections.Counter()
+    genre_month = collections.defaultdict(zeros)
+    sess_genre = {}
+    for sid in sessions:
+        text = " ".join(t[:1500] for t in sess_texts.get(sid, []))
+        tools_ = sess_tools.get(sid, {})
+        tool_total = sum(tools_.values()) or 1
+        sc = {}
+        for g, rx, cat in genre_re:
+            v = len(rx.findall(text))
+            if cat:
+                v += 4 * tools_.get(cat, 0) / tool_total
+            if v:
+                sc[g] = v
+        if not sc:
+            continue
+        tot = sum(sc.values())
+        sess_genre[sid] = max(sc, key=sc.get)
+        m_ = month_of(min(sessions[sid][2]))
+        for g, v in sc.items():
+            genre_secs[g] += sess_active[sid] * v / tot
+            if m_ is not None:
+                genre_month[g][m_] += sess_active[sid] * v / tot / 3600
+    gtot = sum(genre_secs.values()) or 1
+    genres = [{"name": g, "share": round(v / gtot, 3), "hours": round(v / 3600, 1)}
+              for g, v in genre_secs.most_common(5)]
+
+    # eras: what each month was about
+    month_model = collections.defaultdict(collections.Counter)
+    for a in A.values():
+        m_ = month_of(a[0])
+        if m_ is not None:
+            month_model[m_][model_label(a[1])] += a[3]
+    month_hours = collections.Counter()
+    for sid, s in sessions.items():
+        m_ = month_of(min(s[2]))
+        if m_ is not None:
+            month_hours[m_] += sess_active[sid] / 3600
+    eras = []
+    for i, k in enumerate(month_keys):
+        pc = collections.Counter({pj: proj_month[pj][i] for pj in proj_month if proj_month[pj][i]})
+        gc = collections.Counter({g: genre_month[g][i] for g in genre_month if genre_month[g][i]})
+        eras.append({
+            "month": k, "prompts": months.get(k, 0), "hours": round(month_hours[i], 1),
+            "project": rn(pc.most_common(1)[0][0]) if pc else None,
+            "model": month_model[i].most_common(1)[0][0] if month_model.get(i) else None,
+            "genre": gc.most_common(1)[0][0] if gc else None,
+        })
+
+    # agent age: how much work you hand Claude per prompt, placed on a timeline of eras
+    detail_prompts = [p for p in prompts if p[1] in sess_calls]
+
+    def agent_year(ps) -> dict | None:
+        if len(ps) < 20:
+            return None
+        sids = {p[1] for p in ps}
+        calls = sum(sess_calls[s_] for s_ in sids)
+        cpp = calls / len(ps)
+        steps = [(1, 2021), (3, 2022), (6, 2023), (12, 2024), (22, 2025), (40, 2026), (70, 2027)]
+        year = 2028
+        for lim, y in steps:
+            if cpp < lim:
+                year = y
+                break
+        return {"year": year, "callsPerPrompt": round(cpp, 1)}
+
+    eras_names = {2021: "the autocomplete era", 2022: "the chat-window era", 2023: "the copy-paste era",
+                  2024: "the first-agents era", 2025: "the agent era", 2026: "the fleet era",
+                  2027: "next year, apparently", 2028: "the distant future"}
+    age = agent_year(detail_prompts)
+    if age:
+        age["era"] = eras_names[age["year"]]
+        age["avgPromptWords"] = round(sum(len(p[3].split()) for p in detail_prompts) / len(detail_prompts), 1)
+        half = sorted(detail_prompts)[len(detail_prompts) // 2][0]
+        a1, a2 = agent_year([p for p in detail_prompts if p[0] < half]), agent_year([p for p in detail_prompts if p[0] >= half])
+        if a1 and a2:
+            age["firstHalf"], age["secondHalf"] = a1["year"], a2["year"]
+
+    # first prompt of the period
+    first_prompt = None
+    for p in sorted(prompts):
+        if len(p[3].split()) >= 3:
+            t = local(p[0])
+            first_prompt = {"text": None if redact else snippet(p[3], 240), "date": t.date().isoformat(),
+                            "time": t.strftime("%H:%M"), "project": rn(project_name(p[2] or sessions.get(p[1], [""])[0])),
+                            "words": len(p[3].split())}
+            break
+
+    # previous period, from the prompt history (transcripts are usually gone by then)
+    prev_prompts = 0
+    if label.isdigit():
+        pt0 = dt.datetime(int(label) - 1, 1, 1).timestamp()
+        for r in roots:
+            hf = r.parent / "history.jsonl"
+            if hf.is_file():
+                with open(hf, encoding="utf-8", errors="replace") as fh:
+                    for line in fh:
+                        mt = re.search(r'"timestamp":\s*(\d+)', line)
+                        if mt and pt0 <= int(mt.group(1)) / 1000 < t0:
+                            prev_prompts += 1
+
+    receipts = {
+        "months": month_keys,
+        "tools": {k: v for k, v in tool_month.items() if k in {t for t, _ in tool_ct.most_common(8)} | {"Browser"}},
+        "languages": {k: v for k, v in lang_month.items() if k in {x for x, _ in lang_edits.most_common(8)}},
+        "genres": {k: [round(x, 1) for x in v] for k, v in genre_month.items() if k in {g["name"] for g in genres}},
+    }
+    v2 = {
+        "firstPrompt": first_prompt,
+        "projectCards": cards,
+        "topSessions": top_sess,
+        "titledSessions": sum(1 for sid in sessions if sid in TI),
+        "genres": genres,
+        "eras": eras,
+        "agentAge": age,
+        "readingList": [{"name": f"Site {chr(65 + i)}" if redact else k, "count": v}
+                        for i, (k, v) in enumerate(fetch_ct.most_common(6))],
+        "fetches": sum(fetch_ct.values()),
+        "prevYear": {"year": int(label) - 1, "prompts": prev_prompts} if label.isdigit() and prev_prompts >= 20 else None,
+        "receipts": receipts,
+    }
+
     longest_sid = max(sess_active, key=sess_active.get) if sess_active else None
     span = (sorted(sessions[longest_sid][2]) if longest_sid else [])
     avg_min = (total_active / max(1, len(sessions))) / 60
@@ -653,8 +993,32 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
         "longestSessionDate": local(span[0]).date().isoformat() if span else None,
         "avgSessionMinutes": round(avg_min, 1),
     }
+    st.update(v2)
     st["persona"] = persona(st)
+    st.update(stories(st))
     return st
+
+
+WRITER_KEYS = {"bookTitle", "bookSubtitle", "chapters", "relationshipLine", "placeName", "placeLine",
+               "personaLine", "firstPromptNote", "agentAgeNote", "closingLine"}
+
+
+def apply_extras(stats: dict, extras: dict) -> dict:
+    """Merge copy Claude wrote from the stats (see SKILL.md). Unknown keys are ignored."""
+    w = {k: v for k, v in (extras or {}).items() if k in WRITER_KEYS}
+    if isinstance(w.get("chapters"), list):
+        names = {c.get("month"): str(c.get("title"))[:80] for c in w["chapters"] if isinstance(c, dict)}
+        for c in (stats.get("book") or {}).get("chapters", []):
+            if names.get(c["month"]):
+                c["title"] = names[c["month"]]
+    for key, (obj, field) in {"bookTitle": ("book", "title"), "bookSubtitle": ("book", "subtitle"),
+                              "relationshipLine": ("relationship", "line"), "placeName": ("place", "name"),
+                              "placeLine": ("place", "line"), "personaLine": ("persona", "line")}.items():
+        if isinstance(w.get(key), str) and w[key].strip() and isinstance(stats.get(obj), dict):
+            stats[obj][field] = w[key].strip()[:200]
+    stats["writer"] = {k: str(w[k])[:240] for k in ("firstPromptNote", "agentAgeNote", "closingLine")
+                       if isinstance(w.get(k), str) and w[k].strip()}
+    return stats
 
 
 def render(stats: dict, out: Path) -> None:
@@ -674,6 +1038,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, help="output HTML path (default: ~/claude-wrapped-<period>.html)")
     ap.add_argument("--redact", action="store_true", help="hide project names and prompt words")
     ap.add_argument("--json", type=Path, help="also write the raw stats as JSON here")
+    ap.add_argument("--from-json", type=Path, help="render from a stats JSON written earlier (no rescan)")
+    ap.add_argument("--extras", type=Path, help="JSON with Claude-written copy to merge (see SKILL.md)")
     ap.add_argument("--no-open", action="store_true", help="don't open the page in a browser")
     ap.add_argument("--demo", action="store_true", help="write the page with made-up sample data")
     ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)))
@@ -706,7 +1072,13 @@ def main() -> None:
         t1 = dt.datetime(year + 1, 1, 1).timestamp()
         label, slug = str(year), str(year)
 
-    stats = build_stats(t0, t1, label, a.redact, a.workers, a.quiet)
+    if a.from_json:
+        stats = json.loads(a.from_json.read_text(encoding="utf-8"))
+        slug = re.sub(r"[^a-z0-9]+", "-", stats["label"].lower()).strip("-")
+    else:
+        stats = build_stats(t0, t1, label, a.redact, a.workers, a.quiet)
+    if a.extras:
+        stats = apply_extras(stats, json.loads(a.extras.read_text(encoding="utf-8")))
     if a.all and stats["dataStart"]:
         stats["rangeStart"] = stats["dataStart"]
         stats["days"] = {k: v for k, v in stats["days"].items() if k >= stats["dataStart"]}

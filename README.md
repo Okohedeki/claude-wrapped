@@ -1,32 +1,46 @@
 # Claude Wrapped
 
-Your year with Claude Code, as an animated story you tap through: prompts, streaks, the hour you
-do your best work, tokens written, top projects, tools, languages and models, a few numbers you
-didn't ask for, a coding personality, and a poster you can save as an image.
+Your year with Claude Code, as an animated story you tap through. Guess your prompt count, meet
+your top projects as trading cards, flip through your languages like records, find out what year
+you code like it is, and finish with a poster you can save as an image.
 
 It's built from the session history Claude Code already keeps on your machine. One Python script,
-standard library only, no network calls. The output is a single self-contained HTML file.
+standard library only, no network calls. The output is a single self-contained HTML file. When you
+run it through Claude, Claude reads your stats and writes the personal bits: your year's book title,
+its chapter names and a few lines along the way.
 
 ## What's in it
 
 | Slide | Shows |
 |---|---|
 | Intro | Every prompt you sent as a dot in a year-long spiral (day by angle, hour by radius) |
-| Prompts | Prompts, sessions and hours spent working with Claude |
+| First prompt | The first thing you asked Claude this year, typed back to you |
+| Prompts | Guess how many you sent, then see the real number |
 | Calendar | Active days, longest streak, biggest day |
 | Clock | Your activity by hour and your peak hour |
-| Tokens | Tokens Claude wrote for you, and how much context it re-read |
-| Projects | Top 5 projects by time spent |
+| Relationship status | You and Claude: going steady, long-distance, it's complicated... |
+| Work genres | Your top 5 kinds of work, and how they shifted month to month |
+| Top sessions | Quiz: which session was your longest? Then the top 5 |
+| Project cards | Your top 5 projects as trading cards, with rarity and a monthly sparkline |
+| Language crate | Lines written, then flip through your languages like records |
 | Tools | Most-used tools and your favorite shell command |
-| Code | Lines written, files touched, languages |
+| Toolkit | Skills, MCP servers, slash commands and subagents you reached for |
+| Tokens | Tokens Claude wrote for you, and how much context it re-read |
+| Reading list | The sites Claude read most for you, on a bookshelf |
 | Models | Which models did the writing |
+| Eras | What each month was about, and how this year compares with last |
+| Agent Age | Guess, then see what year you code like it is, from how much you hand off per prompt |
+| Coding place | A drawn scene of where your year felt like it happened |
 | Small print | Interruptions, compactions, subagents, pull requests, web searches |
 | Words | Your most-typed words |
-| Personality | An archetype from your hours and tool mix, compared with a typical mix |
+| Your year as a book | A title and a chapter for each month |
+| Personality | An archetype and club from your hours and tool mix |
+| Compare with a friend | Swap codes and see who wins each stat, fully offline |
 | Poster | A summary card with **Save image** (1080x1920 PNG) |
 
-Tap the right side (or press →) to advance, the left side (←) to go back, hold or press Space to
-pause. Reduced-motion settings are respected.
+Slides marked with a **Receipt** button open a printed, month-by-month breakdown. Tap the right side
+(or press →) to advance, the left side (←) to go back, hold or press Space to pause. Reduced-motion
+settings are respected.
 
 ## Install
 
@@ -37,7 +51,8 @@ pause. Reduced-motion settings are respected.
 /plugin install claude-wrapped@claude-wrapped
 ```
 
-Then ask Claude: *"make my Claude Wrapped"*.
+Then ask Claude: *"make my Claude Wrapped"*. Claude collects your stats, writes the copy, and
+opens the page.
 
 ### As a personal skill
 
@@ -73,7 +88,20 @@ python3 skills/claude-wrapped/scripts/wrapped.py --demo    # sample data, to pre
 ```
 
 The page is written to `~/claude-wrapped-<period>.html` (change it with `--out`) and opened in
-your browser. `--json stats.json` also saves the raw numbers.
+your browser, using built-in wording. To write your own, save the stats, write an extras file and
+build from both:
+
+```bash
+python3 skills/claude-wrapped/scripts/wrapped.py --json stats.json --no-open
+python3 skills/claude-wrapped/scripts/wrapped.py --from-json stats.json --extras extras.json
+```
+
+`extras.json` can set `bookTitle`, `bookSubtitle`, `chapters`, `relationshipLine`, `placeName`,
+`placeLine`, `personaLine`, `firstPromptNote`, `agentAgeNote` and `closingLine`. For example:
+
+```json
+{ "bookTitle": "The Long Refactor", "chapters": [{ "month": "2026-03", "title": "Spring cleaning" }] }
+```
 
 ## Where the data comes from
 
@@ -92,16 +120,19 @@ tool and token details start. To keep a full year for next time, raise the setti
 
 ## Privacy
 
-Nothing is uploaded. The generated page embeds your stats, including project folder names and
-your most-typed words, so check it before sharing, or generate it with `--redact`. Tool names,
-including MCP server names, are kept in redacted pages.
+Nothing is uploaded. The generated page embeds your stats, including project folder names, session
+titles, your first prompt, the sites Claude read and your most-typed words, so check it before
+sharing, or generate it with `--redact`. Tool names, including MCP server and skill names, are kept
+in redacted pages. Friend-compare codes carry only headline numbers, your personality and your
+relationship status, never project names or prompts.
 
 ## Customizing
 
 All the visuals live in `skills/claude-wrapped/assets/template.html`. Open it directly in a browser
-to see it with sample data. Each slide is one entry in the `SLIDES` list with an `html()` and an
-optional canvas `scene()`. `?slide=4&t=6` jumps to slide 4 with its animation finished, which is
-handy for screenshots.
+to see it with sample data. Each slide is one entry in the `SLIDES` list with an `html()`, an
+optional canvas `scene()`, and optional `ask` (a question shown first) and `receipt` (a breakdown)
+fields; `ORDER` sets the running order. `?slide=cards&t=6` jumps to a slide by number or id with its
+animation finished, which is handy for screenshots.
 
 ## License
 

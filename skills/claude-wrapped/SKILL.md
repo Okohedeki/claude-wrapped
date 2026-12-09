@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page (prompts, streaks, peak hours, tokens, top projects, tools, languages, models, fun facts, a coding personality and a shareable poster). Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
+description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, eras, an Agent Age, a relationship status, the year as a book, tap-in receipts, a compare-with-a-friend code and a shareable poster. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
 ---
 
 # Claude Wrapped
@@ -9,16 +9,22 @@ Builds a self-contained, animated HTML page from the session transcripts Claude 
 disk. Everything runs locally with the Python standard library: no network, no installs, no data
 leaves the machine.
 
+The page works without you, using built-in wording. Your part is to make it personal: read the
+stats and write the book title, chapter names and a few lines in between (step 2 below).
+
 ## Run it
 
 The script is `scripts/wrapped.py` next to this file. Use whichever Python launcher exists
-(`python3` on macOS/Linux, `python` or `py` on Windows; Python 3.8+).
+(`python3` on macOS/Linux, `python` or `py` on Windows; Python 3.8+). Run each step in the
+foreground; scanning takes a few seconds, up to a minute for many gigabytes of history.
+
+**1. Collect the stats.** Write them to a temporary folder, not the user's project:
 
 ```bash
-python3 <skill-dir>/scripts/wrapped.py            # this calendar year, opens the page
+python3 <skill-dir>/scripts/wrapped.py --json <tmp>/wrapped-stats.json --no-open --quiet
 ```
 
-Pick the period from what the user asked for:
+Pick the period from what the user asked for and pass the same flags in step 3:
 
 | User asks for | Flags |
 |---|---|
@@ -26,37 +32,65 @@ Pick the period from what the user asked for:
 | a specific year | `--year 2025` |
 | last month, last 90 days | `--days 30`, `--days 90` |
 | everything | `--all` |
-| something to post or share | add `--redact` (project names become "Project A..", prompt words are dropped) |
+| something to post or share | add `--redact` (project names become "Project A..", session titles, sites and prompt words are dropped) |
 
-Other flags: `--out <file.html>` (default `~/claude-wrapped-<period>.html`), `--json <file>` to also
-dump the raw stats, `--no-open` to skip opening a browser, `--demo` to write the page with made-up
-sample data.
+**2. Write the copy.** Read `wrapped-stats.json` and write `<tmp>/wrapped-extras.json` with any of
+these keys (all optional; anything left out keeps the built-in wording):
 
-Run it in the foreground; it normally takes a few seconds, up to a minute for many gigabytes of
-history. It prints the output path and a one-line summary.
+| Key | What to write | Based on |
+|---|---|---|
+| `bookTitle` | The year as a book title, 2 to 6 words | the whole year |
+| `bookSubtitle` | One short line under the title | `book.subtitle` |
+| `chapters` | `[{"month": "2026-03", "title": "..."}]`, one 2 to 5 word title per month | `eras`, `book.chapters` |
+| `relationshipLine` | One sentence about the status | `relationship` |
+| `placeName`, `placeLine` | A place this year felt like, and one sentence | `place`, `persona`, `peakHour` |
+| `personaLine` | One sentence for the personality slide | `persona` |
+| `firstPromptNote` | A sentence about the first prompt, looking back | `firstPrompt` |
+| `agentAgeNote` | A sentence about the Agent Age result | `agentAge` |
+| `closingLine` | A short send-off before the friend-compare slide | the whole year |
+
+Keep it warm and specific, under about 20 words a line, and grounded in the numbers. Tease, never
+judge. Don't invent facts the stats don't show. With `--redact`, don't use project names, session
+titles or prompt text in the copy: the point of redacting is that none of it appears on the page.
+
+**3. Build the page** from the saved stats and your copy, then open it:
+
+```bash
+python3 <skill-dir>/scripts/wrapped.py --from-json <tmp>/wrapped-stats.json --extras <tmp>/wrapped-extras.json
+```
+
+Other flags: `--out <file.html>` (default `~/claude-wrapped-<period>.html`), `--no-open` to skip
+opening a browser, `--demo` to write the page with made-up sample data. Running the script once with
+no flags does all three steps with the built-in wording.
 
 ## After it runs
 
-1. Tell the user where the page is and that it opened in their browser (tap or arrow keys to
-   advance, hold or Space to pause; the last slide has **Save image** for a 1080x1920 poster).
-2. Give a short, fun recap from the printed summary or the `--json` output: total prompts, active
-   days and longest streak, peak hour, top project, top tool, tokens written, and the personality.
+1. Tell the user where the page is and that it opened in their browser. Tap or use the arrow keys
+   to advance, hold or press Space to pause. Some slides ask a question first (1 to 4 on the
+   keyboard). Slides with a **Receipt** button show a month-by-month breakdown. The last slide has
+   **Save image** for a 1080x1920 poster.
+2. Give a short, fun recap: total prompts, longest streak, peak hour, top project and session,
+   Agent Age, relationship status and the personality.
 3. If the page says tool and token detail starts later than the period (Claude Code deletes old
    transcripts after `cleanupPeriodDays`, 30 days by default), explain why and suggest raising
    `cleanupPeriodDays` in `~/.claude/settings.json` so next year's Wrapped is complete. Only change
    the setting if the user asks.
 4. Before the user shares it publicly, offer the `--redact` version. Tool names, including MCP
-   server names, still appear in redacted pages.
+   server and skill names, still appear in redacted pages. The friend-compare code only ever holds
+   headline numbers, the personality and the relationship status.
 
 ## What it reads
 
 - `~/.claude/projects/**/*.jsonl` (and `$CLAUDE_CONFIG_DIR/projects` if set): prompts, replies,
-  token usage, tool calls, file edits, compactions, pull-request links.
-- `~/.claude/history.jsonl`: prompts from older sessions whose transcripts were already cleaned up.
+  token usage, tool calls, file edits, compactions, pull-request links, session titles.
+- `~/.claude/history.jsonl`: prompts from older sessions whose transcripts were already cleaned up,
+  and last year's prompt count for comparison.
 
 Prompts are counted from the user's own turns (tool results, system notes and slash-command output
 are excluded). Tokens come from each reply's usage, counted once per message. "Hours together" adds
-up the gaps between events in a session, capping idle gaps at 15 minutes.
+up the gaps between events in a session, capping idle gaps at 15 minutes. Work genres come from
+prompt keywords and the tools each session used. Agent Age compares tool calls per prompt against
+a rough timeline of how agentic coding has grown; it's a playful measure, not a benchmark.
 
 ## Troubleshooting
 
@@ -64,3 +98,5 @@ up the gaps between events in a session, capping idle gaps at 15 minutes.
 - **Data folder elsewhere**: set `CLAUDE_CONFIG_DIR` to the folder that contains `projects/`.
 - **Page looks static**: the user has reduced motion enabled; the page shows final states instead
   of animating, by design.
+- **A slide is missing**: slides without enough data are skipped (for example eras need three
+  active months, the reading list needs three sites).
