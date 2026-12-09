@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, eras, an Agent Age, a relationship status, the year as a book, tap-in receipts, a compare-with-a-friend code and a shareable poster. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
+description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, eras, an Agent Age, a relationship status, the year as a book, tap-in receipts, a compare-with-a-friend code, a generated soundtrack and a shareable poster. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
 ---
 
 # Claude Wrapped
@@ -59,7 +59,9 @@ titles or prompt text in the copy: the point of redacting is that none of it app
 python3 <skill-dir>/scripts/wrapped.py --from-json <tmp>/wrapped-stats.json --extras <tmp>/wrapped-extras.json
 ```
 
-Other flags: `--out <file.html>` (default `~/claude-wrapped-<period>.html`), `--no-open` to skip
+Other flags: `--music <file>` to play the user's own audio file (mp3, m4a, ogg, wav, flac; up to
+30 MB, embedded in the page) instead of the generated soundtrack, `--out <file.html>` (default
+`~/claude-wrapped-<period>.html`), `--no-open` to skip
 opening a browser, `--demo` to write the page with made-up sample data. Running the script once with
 no flags does all three steps with the built-in wording.
 
@@ -67,7 +69,8 @@ no flags does all three steps with the built-in wording.
 
 1. Tell the user where the page is and that it opened in their browser. Tap or use the arrow keys
    to advance, hold or press Space to pause. Some slides ask a question first (1 to 4 on the
-   keyboard). Slides with a **Receipt** button show a month-by-month breakdown. The last slide has
+   keyboard). Music starts with the first tap; the sound icon next to the year or the M key mutes
+   it. Slides with a **Receipt** button show a month-by-month breakdown. The last slide has
    **Save image** for a 1080x1920 poster.
 2. Give a short, fun recap: total prompts, longest streak, peak hour, top project and session,
    Agent Age, relationship status and the personality.

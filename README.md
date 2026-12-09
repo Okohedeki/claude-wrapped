@@ -2,7 +2,8 @@
 
 Your year with Claude Code, as an animated story you tap through. Guess your prompt count, meet
 your top projects as trading cards, flip through your languages like records, find out what year
-you code like it is, and finish with a poster you can save as an image.
+you code like it is, and finish with a poster you can save as an image, all to a soundtrack the
+page composes as you go.
 
 It's built from the session history Claude Code already keeps on your machine. One Python script,
 standard library only, no network calls. The output is a single self-contained HTML file. When you
@@ -38,8 +39,24 @@ its chapter names and a few lines along the way.
 | Compare with a friend | Swap codes and see who wins each stat, fully offline |
 | Poster | A summary card with **Save image** (1080x1920 PNG) |
 
+## Sound
+
+The page makes its own music with the Web Audio API: no audio files, no downloads. The key and tempo
+come from your stats, and the track follows the story. It stays soft on quiet slides, builds on the
+big reveals, ticks like a clock while you answer a quiz, chimes when you answer, and quiets down while
+paused. Music starts with your first tap; the sound icon next to the year (or the M key) mutes it,
+and the page remembers your choice.
+
+To play a track of your own instead, pass `--music`; the file is embedded in the page:
+
+```bash
+python3 skills/claude-wrapped/scripts/wrapped.py --music ~/Music/my-song.mp3
+```
+
+## Controls
+
 Slides marked with a **Receipt** button open a printed, month-by-month breakdown. Tap the right side
-(or press →) to advance, the left side (←) to go back, hold or press Space to pause. Reduced-motion
+(or press →) to advance, the left side (←) to go back, hold or press Space to pause, M to mute. Reduced-motion
 settings are respected.
 
 ## Install

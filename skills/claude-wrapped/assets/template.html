@@ -142,6 +142,20 @@ body {
 #hint.show { opacity: .55; }
 #paused { position: absolute; top: 12cqw; right: 5cqw; z-index: 10; font-family: var(--mono); font-size: 2.6cqw; opacity: 0; transition: opacity 200ms; letter-spacing: .12em; }
 .is-paused #paused { opacity: .8; }
+#snd {
+  position: absolute; top: 5.4cqw; right: 12.5cqw; z-index: 11; cursor: pointer;
+  appearance: none; border: 0; border-radius: 99px; padding: 2.2cqw 2.6cqw; display: flex; align-items: center;
+  background: transparent; color: var(--chrome); opacity: .75; transition: color 500ms, opacity 200ms;
+}
+#snd:hover { opacity: 1; }
+#snd .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#snd[hidden] { display: none; }
+#snd .eq { display: flex; gap: .5cqw; align-items: flex-end; height: 2.6cqw; }
+#snd .eq i { width: .55cqw; height: 100%; background: currentColor; border-radius: .3cqw; transform-origin: bottom; animation: eq 900ms ease-in-out infinite alternate; }
+#snd .eq i:nth-child(2) { animation-duration: 700ms; animation-delay: -300ms; } #snd .eq i:nth-child(3) { animation-duration: 1100ms; animation-delay: -600ms; }
+#snd[aria-pressed="false"] .eq i { animation: none; transform: scaleY(.25); }
+#snd:focus-visible { outline: .6cqw solid var(--chrome); outline-offset: .6cqw; }
+@keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 .tap-start { pointer-events: none; }
 .pulse { animation: pulse 2.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
@@ -287,6 +301,7 @@ body {
 .vs .v.win::before { content: "\25B2 "; font-size: .7em; }
 
 @media (prefers-reduced-motion: reduce) {
+  #snd .eq i { animation: none !important; }
   .tcard, .rec, .rec .disc, .book, #receipt .paper, .ask > * { transition: none !important; animation: none !important; opacity: 1; }
   .slide.active.wipe { animation: none; }
   .ln > span, .fade, .bar > i, .stack > i { animation: none !important; transform: none !important; opacity: 1 !important; }
@@ -302,6 +317,7 @@ body {
   <div id="brand"><span>Claude Wrapped</span><span id="brand-year"></span></div>
   <div id="paused">PAUSED</div>
   <div id="hint">tap to continue</div>
+  <button id="snd" type="button" aria-pressed="true" title="Sound (M)" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound on</span></button>
   <div id="live" class="sr" aria-live="polite"></div>
   <div id="receipt" hidden role="dialog" aria-label="Receipt"><div class="slot"><div class="paper"><span id="rc"></span></div></div></div>
 </main>
@@ -365,7 +381,8 @@ add({
     <div class="gap-m"></div>
     ${F(`Every dot is one of your ${int(W.prompts)} prompts, placed by day and hour.`, 900, "fine")}
     <div class="gap-s"></div>
-    ${F(`<span class="pulse">Tap to start &rarr;</span>`, 1300, "kicker tap-start")}`,
+    ${F(`<span class="pulse">Tap to start &rarr;</span>`, 1300, "kicker tap-start")}
+    ${(window.AudioContext || window.webkitAudioContext) ? `<div class="gap-s"></div>` + F("Best with sound. Press M to mute.", 1500, "fine") : ""}`,
   init(s, w, h) {
     const r = rng(7), pts = [], n = days.length || 1;
     const hrs = W.hours, hsum = hrs.reduce((a, b) => a + b, 0) || 1;
@@ -1300,6 +1317,7 @@ function answer(s, i) {
   if (!s.el.classList.contains("asking")) return;
   const fb = s.el.querySelector(".feedback"); if (fb) fb.innerHTML = s.ask.feedback(i, i === s.ask.correct);
   s.el.classList.remove("asking");
+  Sound.reveal(s);
   s.dur = s.revealDur || 8000; elapsed = 0; slideT = T_OFF;
   s.el.classList.remove("active"); void s.el.offsetWidth; s.el.classList.add("active");
   s.state = {}; s.init && s.init(s.state, s.w, s.h);
@@ -1321,7 +1339,7 @@ function openReceipt(r) {
   const rr = rng(W.prompts), bar = Array.from({ length: 30 }, () => "█▌▐│"[rr() * 4 | 0]).join("");
   out.push(line, esc2(pad("ITEMS", r.rows.length)), esc2(pad("PROMPTS", int(W.prompts))), line, center("THANK YOU FOR PROMPTING"), center("NO REFUNDS ON TOKENS"), "", center(bar));
   $("#rc").innerHTML = out.join("\n");
-  $("#receipt").hidden = false; rOpen = true; paused = true;
+  $("#receipt").hidden = false; rOpen = true; paused = true; Sound.print();
   const p = $("#receipt .paper"); p.style.animation = "none"; void p.offsetWidth; p.style.animation = "";
 }
 function closeReceipt() { $("#receipt").hidden = true; rOpen = false; paused = false; stage.classList.remove("is-paused"); }
@@ -1329,6 +1347,163 @@ function closeReceipt() { $("#receipt").hidden = true; rOpen = false; paused = f
 const ORDER = ["intro", "first", "prompts", "calendar", "clock", "relationship", "genres", "sessions", "cards", "crate", "tools", "toolkit",
   "tokens", "reading", "models", "eras", "agentage", "place", "facts", "words", "book", "persona", "party", "summary"];
 SLIDES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+
+/* ---------- soundtrack: generated live with Web Audio, nothing is downloaded ---------- */
+const MUSIC_SRC = /*__WRAPPED_MUSIC__*/null;  // optional track of your own (--music), as a data URI
+const Sound = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const night = W.peakHour >= 20 || W.peakHour < 5;
+  // key and tempo come from your year, so every Wrapped sounds a little different
+  const ROOT = [57, 55, 53, 52, 50][(W.prompts || 0) % 5];
+  const BPM = 100 + ((W.longestStreak || 0) % 6) * 3;
+  const PROG = night ? [[0, 0], [8, 1], [3, 1], [10, 1]] : [[0, 1], [7, 1], [9, 0], [5, 1]];  // [degree, major?]
+  const STEP = 60 / BPM / 4;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  let ac = null, out, bus, padLP, delay, verb, duckLP, noise, el = null;
+  let on = localStorage.getItem("cw-sound") !== "off", running = false, timer = 0;
+  let step = 0, nextT = 0, level = 0, ducked = false;
+
+  function build() {
+    ac = new AC();
+    out = ac.createGain(); out.gain.value = 0;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    duckLP = ac.createBiquadFilter(); duckLP.type = "lowpass"; duckLP.frequency.value = 18000;
+    bus = ac.createGain();
+    bus.connect(duckLP); duckLP.connect(comp); comp.connect(out); out.connect(ac.destination);
+    if (MUSIC_SRC) { useTrack(); return; }
+    padLP = ac.createBiquadFilter(); padLP.type = "lowpass"; padLP.frequency.value = 900; padLP.Q.value = .4; padLP.connect(bus);
+    // echo and a generated room
+    delay = ac.createDelay(1); delay.delayTime.value = STEP * 3;
+    const fb = ac.createGain(); fb.gain.value = .32; const dl = ac.createGain(); dl.gain.value = .5;
+    delay.connect(fb); fb.connect(delay); delay.connect(dl); dl.connect(bus);
+    verb = ac.createConvolver();
+    const len = ac.sampleRate * 2.6, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = .42; verb.connect(vg); vg.connect(bus);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+  function useTrack() {
+    // decode the embedded file into a blob URL so it plays from a local page
+    const [head, b64] = MUSIC_SRC.split(","), bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    el = new Audio(URL.createObjectURL(new Blob([u8], { type: head.slice(5).split(";")[0] })));
+    el.loop = true; ac.createMediaElementSource(el).connect(bus);
+  }
+
+  const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+  function tone(type, f, t, a, peak, d, dest, detune = 0) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; o.detune.value = detune;
+    env(g, t, a, peak, d); o.connect(g); g.connect(dest); o.start(t); o.stop(t + a + d + .05); return g;
+  }
+  function hiss(t, d, peak, type, f, q = 1, dest = bus) {
+    const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; fl.type = type; fl.frequency.value = f; fl.Q.value = q; env(g, t, .002, peak, d);
+    s.connect(fl); fl.connect(g); g.connect(dest); s.start(t, Math.random() * .5); s.stop(t + d + .05); return fl;
+  }
+  const chord = bar => { const [deg, maj] = PROG[bar % PROG.length]; return [0, maj ? 4 : 3, 7].map(x => ROOT + deg + x); };
+
+  function pad(notes, t, d) {
+    notes.concat(notes[0] - 12).forEach(n => [-8, 0, 8].forEach(dt => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.value = mtof(n); o.detune.value = dt;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.016, t + .7); g.gain.setValueAtTime(.016, t + d - .2); g.gain.linearRampToValueAtTime(0, t + d + 1.2);
+      o.connect(g); g.connect(padLP); g.connect(verb); o.start(t); o.stop(t + d + 1.3);
+    }));
+  }
+  function kick(t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .14);
+    env(g, t, .003, .55, .32); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .4);
+  }
+  function tick(s, t) {
+    const bar = Math.floor(s / 16), k = s % 16, notes = chord(bar);
+    if (k === 0) pad(notes, t, STEP * 16);
+    if (level === "q") {  // thinking: a soft clock
+      if (k % 4 === 0) tone("sine", k === 0 ? 1760 : 1320, t, .002, .05, .06, bus);
+      return;
+    }
+    if (level >= 1) {
+      const arp = [0, 1, 2, 1, 0, 2, 1, 2], every = level >= 2 ? 1 : 2;
+      if (k % every === 0) {
+        const n = notes[arp[(k / every) % arp.length]] + 12 + (level >= 3 && k % 4 === 3 ? 12 : 0);
+        const g = tone("triangle", mtof(n), t, .004, level >= 3 ? .07 : .055, .22, bus); g.connect(delay);
+      }
+    }
+    if (level >= 2) {
+      if (k % 4 === 0) kick(t);
+      if (k % 4 === 2) hiss(t, .05, .09, "highpass", 7500);
+      if ([0, 3, 6, 8, 11, 14].includes(k)) {
+        const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = level >= 3 ? 700 : 450; f.connect(bus);
+        tone("sawtooth", mtof(notes[0] - 24 + (k === 6 || k === 14 ? 12 : 0)), t, .005, .2, .2, f);
+      }
+    }
+    if (level >= 3) {
+      if (k === 4 || k === 12) { hiss(t, .16, .22, "bandpass", 1600, .8); hiss(t + .012, .12, .12, "bandpass", 1600, .8); }
+      if (k % 2 === 1) hiss(t, .025, .03, "highpass", 9000);
+    }
+  }
+  function pump() {
+    while (nextT < ac.currentTime + .14) { tick(step, nextT); step++; nextT += STEP; }
+  }
+
+  function start() {
+    if (!AC || !on) return;
+    if (!ac) build();
+    ac.resume();
+    if (running) return;
+    running = true;
+    out.gain.cancelScheduledValues(ac.currentTime);
+    out.gain.setTargetAtTime(MUSIC_SRC ? .8 : .6, ac.currentTime, .6);
+    if (el) { el.play().catch(() => {}); return; }
+    nextT = ac.currentTime + .05; step = 0;
+    clearInterval(timer); timer = setInterval(pump, 25);
+  }
+  function stop() {
+    if (!ac || !running) return;
+    running = false;
+    out.gain.setTargetAtTime(0, ac.currentTime, .15);
+    setTimeout(() => { if (!running) { clearInterval(timer); el && el.pause(); ac.suspend(); } }, 600);
+  }
+  function setLevel(v) {
+    level = v;
+    if (ac && padLP) padLP.frequency.setTargetAtTime(v === "q" ? 600 : [700, 1100, 1800, 3200][v] || 1800, ac.currentTime, .4);
+  }
+  const live = () => ac && running && !MUSIC_SRC;
+  return {
+    supported: !!AC,
+    get on() { return on; },
+    unlock() { if (on && !running) start(); },
+    toggle() {
+      on = !on; localStorage.setItem("cw-sound", on ? "on" : "off");
+      on ? start() : stop(); return on;
+    },
+    slide(s, moved) {
+      setLevel(s.el.classList.contains("asking") ? "q" : s.music ?? 2);
+      if (live() && moved) { const t = ac.currentTime, f = hiss(t, .55, .07, "bandpass", 500, 2); f.frequency.exponentialRampToValueAtTime(5000, t + .5); }
+    },
+    reveal(s) {
+      setLevel(s.music ?? 3);
+      if (!live()) return;
+      const t = ac.currentTime + .02, n = chord(Math.floor(step / 16));
+      [n[0] + 24, n[1] + 24, n[2] + 24, n[0] + 36].forEach((m, i) => { const g = tone("sine", mtof(m), t + i * .07, .004, .13, 1.3, bus); g.connect(verb); });
+    },
+    print() {
+      if (!live()) return;
+      const t = ac.currentTime; for (let i = 0; i < 16; i++) hiss(t + i * .068, .03, .1, "bandpass", 3200, 3);
+    },
+    duck(d) {
+      if (!ac || d === ducked) return; ducked = d;
+      duckLP.frequency.setTargetAtTime(d ? 500 : 18000, ac.currentTime, .12);
+      bus.gain.setTargetAtTime(d ? .45 : 1, ac.currentTime, .12);
+    },
+    hidden(h) { if (!ac || !on) return; h ? ac.suspend() : running && ac.resume(); },
+  };
+})();
+
+/* how much music each slide gets: 0 pad, 1 arpeggio, 2 beat, 3 everything; quizzes tick quietly */
+const MUSIC_LEVEL = { intro: 0, first: 1, relationship: 1, reading: 1, place: 1, words: 1, book: 1, party: 1,
+  prompts: 3, sessions: 3, cards: 3, tokens: 3, agentage: 3, persona: 3, summary: 3 };
+SLIDES.forEach(s => { s.music = MUSIC_LEVEL[s.id] ?? 2; });
 
 /* ---------- player ---------- */
 const stage = $("#stage"), bars = $("#bars");
@@ -1352,6 +1527,16 @@ const els = SLIDES.map((s, i) => {
 
 setupParty();
 
+const sndBtn = $("#snd");
+function paintSound() { sndBtn.setAttribute("aria-pressed", Sound.on); sndBtn.querySelector(".lbl").textContent = Sound.on ? "Sound on" : "Sound off"; }
+if (Sound.supported) {
+  sndBtn.hidden = false; paintSound();
+  sndBtn.onclick = e => { e.stopPropagation(); Sound.toggle(); paintSound(); };
+}
+// browsers only allow audio after a tap or key press, so the first one starts the music
+addEventListener("pointerdown", () => Sound.unlock(), { capture: true });
+addEventListener("keydown", e => { if (e.key !== "m" && e.key !== "M") Sound.unlock(); }, { capture: true });
+
 function sizeCanvas(s) {
   const r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   s.cv.width = Math.round(r.width * dpr); s.cv.height = Math.round(r.height * dpr);
@@ -1366,6 +1551,7 @@ function go(i, ox, oy) {
   if (prev) { prev.el.classList.remove("active", "wipe"); prev.el.classList.add("leaving"); setTimeout(() => prev.el.classList.remove("leaving"), 760); }
   cur = i; elapsed = 0; slideT = T_OFF;
   const s = SLIDES[i];
+  Sound.slide(s, !!prev);
   s.el.style.setProperty("--ox", (ox ?? 80) + "%"); s.el.style.setProperty("--oy", (oy ?? 50) + "%");
   sizeCanvas(s);
   // restart CSS animations
@@ -1386,6 +1572,7 @@ function go(i, ox, oy) {
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   const s = SLIDES[cur];
+  Sound.duck(paused);
   if (s) {
     if (!paused) { elapsed += dt * 1000; slideT += dt; }
     if (s.dur) {
@@ -1437,11 +1624,12 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); go(cur + 1); }
   else if (e.key === "ArrowLeft") go(cur - 1);
   else if (e.key === " ") { e.preventDefault(); paused = !paused; stage.classList.toggle("is-paused", paused); }
+  else if (e.key === "m" || e.key === "M") { Sound.toggle(); paintSound(); }
   else if (e.key === "Home") go(0);
   else if (e.key === "End") go(SLIDES.length - 1);
 });
 addEventListener("resize", () => { const s = SLIDES[cur]; if (s) sizeCanvas(s); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { paused = true; } else if (!held) { paused = false; stage.classList.remove("is-paused"); } });
+document.addEventListener("visibilitychange", () => { Sound.hidden(document.hidden); if (document.hidden) { paused = true; } else if (!held) { paused = false; stage.classList.remove("is-paused"); } });
 
 const startAt = Q.get("slide") ?? location.hash.replace("#", "");
 const startIdx = isNaN(parseInt(startAt)) ? Math.max(0, SLIDES.findIndex(s => s.id === startAt)) : +startAt;

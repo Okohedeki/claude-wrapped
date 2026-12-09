@@ -15,6 +15,7 @@ machine: no network calls, no dependencies beyond the Python 3.8+ standard libra
 from __future__ import annotations
 
 import argparse
+import base64
 import collections
 import concurrent.futures as cf
 import datetime as dt
@@ -1021,10 +1022,27 @@ def apply_extras(stats: dict, extras: dict) -> dict:
     return stats
 
 
-def render(stats: dict, out: Path) -> None:
+AUDIO_TYPES = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".aac": "audio/aac", ".ogg": "audio/ogg",
+               ".oga": "audio/ogg", ".opus": "audio/ogg", ".wav": "audio/wav", ".flac": "audio/flac", ".webm": "audio/webm"}
+
+
+def music_uri(path: Path) -> str:
+    """Embed an audio file of the user's own as a data URI, so the page stays one file."""
+    kind = AUDIO_TYPES.get(path.suffix.lower())
+    if not kind:
+        sys.exit(f"--music: unsupported file type {path.suffix!r} (use {', '.join(sorted(AUDIO_TYPES))})")
+    data = path.read_bytes()
+    if len(data) > 30 * 1024 * 1024:
+        sys.exit("--music: file is over 30 MB; use a shorter or more compressed track")
+    return f"data:{kind};base64,{base64.b64encode(data).decode('ascii')}"
+
+
+def render(stats: dict, out: Path, music: str | None = None) -> None:
     html = TEMPLATE.read_text(encoding="utf-8")
     blob = json.dumps(stats, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__WRAPPED_DATA__*/null", blob)
+    if music:
+        html = html.replace("/*__WRAPPED_MUSIC__*/null", json.dumps(music))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
 
@@ -1040,6 +1058,7 @@ def main() -> None:
     ap.add_argument("--json", type=Path, help="also write the raw stats as JSON here")
     ap.add_argument("--from-json", type=Path, help="render from a stats JSON written earlier (no rescan)")
     ap.add_argument("--extras", type=Path, help="JSON with Claude-written copy to merge (see SKILL.md)")
+    ap.add_argument("--music", type=Path, help="play your own audio file instead of the generated soundtrack")
     ap.add_argument("--no-open", action="store_true", help="don't open the page in a browser")
     ap.add_argument("--demo", action="store_true", help="write the page with made-up sample data")
     ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)))
@@ -1083,7 +1102,7 @@ def main() -> None:
         stats["rangeStart"] = stats["dataStart"]
         stats["days"] = {k: v for k, v in stats["days"].items() if k >= stats["dataStart"]}
     out = a.out or Path.home() / f"claude-wrapped-{slug}.html"
-    render(stats, out)
+    render(stats, out, music_uri(a.music) if a.music else None)
     if a.json:
         a.json.write_text(json.dumps(stats, indent=1), encoding="utf-8")
     print(f"Claude Wrapped written to {out}")
