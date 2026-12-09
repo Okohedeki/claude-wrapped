@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Wrapped</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0b10'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23ff6a3d'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ink: #0c0b10;
+  --ink-2: #16141c;
+  --paper: #f6f1e7;
+  --coral: #ff6a3d;   /* you: your activity, your numbers */
+  --lime: #d7ff3c;    /* number one: peaks, winners */
+  --lilac: #b9a6ff;   /* Claude's side: tokens, models */
+  --display: "Inter Tight", "Inter", "Segoe UI Variable Display", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#ambient {
+  position: fixed; inset: -20%;
+  background: radial-gradient(closest-side, var(--amb, #ff6a3d) 0%, transparent 100%);
+  opacity: .22; filter: blur(60px);
+  transition: background 900ms var(--ease-out);
+  pointer-events: none;
+}
+#stage {
+  position: relative;
+  height: 100dvh;
+  width: 100vw;
+  container-type: size;
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: 0 40px 120px rgba(0,0,0,.6);
+}
+@media (min-aspect-ratio: 10/16) {
+  #stage { height: min(100dvh, 177.78vw); width: min(100vw, 56.25dvh); }
+}
+@media (min-aspect-ratio: 10/16) and (min-width: 700px) {
+  #stage { height: min(94dvh, 177.78vw); width: min(100vw, 52.875dvh); border-radius: 22px; }
+}
+.slide {
+  position: absolute; inset: 0;
+  visibility: hidden;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+}
+.slide.active, .slide.leaving { visibility: visible; }
+.slide.active { z-index: 2; }
+.slide.leaving { z-index: 1; }
+.slide.active.wipe { animation: wipe 720ms var(--ease-out) both; }
+@keyframes wipe {
+  from { clip-path: circle(0% at var(--ox, 80%) var(--oy, 50%)); }
+  to   { clip-path: circle(150% at var(--ox, 80%) var(--oy, 50%)); }
+}
+.slide canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.content {
+  position: absolute; inset: 0;
+  padding: 15cqw 7.5cqw 9cqw;
+  display: flex; flex-direction: column;
+  pointer-events: none;
+}
+.content > .grow { flex: 1; }
+
+/* type */
+.kicker { font-family: var(--mono); font-size: 3.1cqw; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+.h1 { font-weight: 850; font-size: 12.5cqw; line-height: .92; letter-spacing: -.045em; }
+.h2 { font-weight: 800; font-size: 8.6cqw; line-height: .98; letter-spacing: -.035em; }
+.giant { font-weight: 900; font-size: 24cqw; line-height: .86; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.big { font-weight: 850; font-size: 16cqw; line-height: .9; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.body { font-size: 4.5cqw; line-height: 1.32; font-weight: 500; letter-spacing: -.01em; }
+.small { font-size: 3.6cqw; line-height: 1.35; opacity: .8; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.fine { font-family: var(--mono); font-size: 2.6cqw; opacity: .55; letter-spacing: .02em; line-height: 1.4; }
+.c-coral { color: var(--coral); } .c-lime { color: var(--lime); } .c-lilac { color: var(--lilac); }
+.glow-lilac { text-shadow: 0 0 6cqw rgba(185,166,255,.55); }
+.glow-lime { text-shadow: 0 0 6cqw rgba(215,255,60,.4); }
+.outline { -webkit-text-stroke: .45cqw var(--fg); color: transparent !important; }
+.gap-s { height: 2.5cqw; } .gap-m { height: 5cqw; } .gap-l { height: 9cqw; }
+
+/* line reveal */
+.ln { display: block; overflow: hidden; padding: .04em 0 .14em; margin: -.04em 0 -.14em; }
+.still *, .still *::before { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+.ln > span { display: inline-block; transform: translateY(105%); }
+.active .ln > span { animation: up 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.fade { opacity: 0; transform: translateY(3cqw); }
+.active .fade { animation: fadeup 800ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes up { to { transform: none; } }
+@keyframes fadeup { to { opacity: 1; transform: none; } }
+
+/* ranked rows */
+.rows { display: flex; flex-direction: column; gap: 3.4cqw; }
+.row { display: grid; grid-template-columns: 8cqw 1fr auto; align-items: baseline; gap: 2cqw; }
+.row .rk { font-family: var(--mono); font-size: 3.6cqw; opacity: .6; }
+.row .nm { font-weight: 750; font-size: 6cqw; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .vl { font-family: var(--mono); font-size: 3.4cqw; opacity: .75; }
+.bar { grid-column: 2 / 4; height: 1.1cqw; border-radius: 1cqw; background: currentColor; opacity: .16; position: relative; margin-top: -1.4cqw; }
+.bar > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: currentColor; opacity: 1; }
+.active .bar > i { animation: grow 1300ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes grow { from { width: 0; } to { width: var(--w); } }
+.bar.solid { opacity: 1; background: rgba(0,0,0,.12); }
+
+/* facts grid */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 7cqw 6cqw; }
+.fact .n { font-weight: 850; font-size: 11cqw; line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.fact .t { font-size: 3.6cqw; line-height: 1.3; margin-top: 1.6cqw; font-weight: 550; opacity: .82; }
+
+/* model stack */
+.stack { display: flex; height: 7cqw; border-radius: 1.6cqw; overflow: hidden; gap: .6cqw; }
+.stack > i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); }
+.active .stack > i { animation: sx 1100ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes sx { to { transform: none; } }
+.dot { display: inline-block; width: 2.6cqw; height: 2.6cqw; border-radius: 50%; margin-right: 2cqw; vertical-align: .2cqw; }
+
+.traits { display: flex; flex-wrap: wrap; gap: 2.4cqw 5cqw; font-family: var(--mono); font-size: 3.4cqw; letter-spacing: .06em; text-transform: uppercase; }
+.traits span::before { content: "\2726  "; }
+
+/* chrome */
+#bars { position: absolute; top: 4.2cqw; left: 4.5cqw; right: 4.5cqw; display: flex; gap: 1.1cqw; z-index: 10; pointer-events: none; }
+#stage { --chrome: var(--paper); }
+#bars, #brand, #hint, #paused { color: var(--chrome); transition: color 500ms; }
+#bars > div { flex: 1; height: .75cqw; border-radius: 1cqw; background: color-mix(in srgb, currentColor 25%, transparent); overflow: hidden; }
+#bars > div > i { display: block; height: 100%; width: 0; background: currentColor; }
+#brand { position: absolute; top: 7.6cqw; left: 5cqw; right: 5cqw; z-index: 10; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 2.7cqw; letter-spacing: .12em; text-transform: uppercase; opacity: .7; pointer-events: none; }
+#hint { position: absolute; bottom: 4cqw; left: 0; right: 0; text-align: center; z-index: 10; font-family: var(--mono); font-size: 2.6cqw; letter-spacing: .14em; text-transform: uppercase; opacity: 0; transition: opacity 400ms; pointer-events: none; }
+#hint.show { opacity: .55; }
+#paused { position: absolute; top: 12cqw; right: 5cqw; z-index: 10; font-family: var(--mono); font-size: 2.6cqw; opacity: 0; transition: opacity 200ms; letter-spacing: .12em; }
+.is-paused #paused { opacity: .8; }
+.tap-start { pointer-events: none; }
+.pulse { animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.actions { position: absolute; left: 7cqw; right: 7cqw; bottom: 7cqw; display: flex; gap: 3cqw; z-index: 5; }
+.actions button {
+  flex: 1; pointer-events: auto; cursor: pointer;
+  font: 700 3.8cqw/1 var(--display); letter-spacing: -.01em;
+  padding: 4.2cqw 0; border-radius: 99px; border: 0;
+  background: var(--lime); color: var(--ink);
+  transition: transform 160ms var(--ease-out), filter 160ms;
+}
+.actions button.alt { background: rgba(246,241,231,.1); color: var(--paper); }
+.actions button:hover { filter: brightness(1.08); }
+.actions button:active { transform: scale(.97); }
+.actions button:focus-visible { outline: .6cqw solid var(--paper); outline-offset: .8cqw; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.active.wipe { animation: none; }
+  .ln > span, .fade, .bar > i, .stack > i { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .bar > i { width: var(--w) !important; }
+  .pulse { animation: none; }
+}
+</style>
+</head>
+<body>
+<div id="ambient"></div>
+<main id="stage" aria-roledescription="story" aria-label="Claude Wrapped">
+  <div id="bars"></div>
+  <div id="brand"><span>Claude Wrapped</span><span id="brand-year"></span></div>
+  <div id="paused">PAUSED</div>
+  <div id="hint">tap to continue</div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</main>
+<noscript><p style="padding:2rem">Claude Wrapped needs JavaScript to play.</p></noscript>
+<script>
+"use strict";
+const DATA = /*__WRAPPED_DATA__*/null;
+const W = DATA || demoData();
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = { ink: "#0c0b10", paper: "#f6f1e7", coral: "#ff6a3d", lime: "#d7ff3c", lilac: "#b9a6ff" };
+const DISPLAY = getComputedStyle(document.documentElement).getPropertyValue("--display");
+const MONO = getComputedStyle(document.documentElement).getPropertyValue("--mono");
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const int = n => Math.round(n).toLocaleString("en-US");
+const compact = n => n >= 1e12 ? (n / 1e12).toFixed(1) + "T" : n >= 1e9 ? (n / 1e9).toFixed(n >= 1e11 ? 0 : 1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : int(n);
+const FMT = { int, compact, h1: n => n.toFixed(n >= 100 ? 0 : 1) };
+const day = iso => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+const hourLabel = h => h === 0 ? "midnight" : h === 12 ? "noon" : (h % 12) + (h < 12 ? " AM" : " PM");
+const pct = x => Math.round(x * 100) + "%";
+const easeOut = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909), (s ^= s >>> 16) >>> 0) / 4294967296); }
+const L = (html, d = 0) => `<span class="ln"><span style="--d:${d}ms">${html}</span></span>`;
+const F = (html, d = 0, cls = "") => `<div class="fade ${cls}" style="--d:${d}ms">${html}</div>`;
+const N = (v, f = "int", cls = "") => `<span class="${cls}" data-count="${v}" data-fmt="${f}">${FMT[f](REDUCED ? v : 0)}</span>`;
+const plural = (n, w) => `${int(n)} ${w}${n === 1 ? "" : "s"}`;
+function fitSize(name, base, max) { return name.length <= max ? base : Math.max(base * max / name.length, base * .45); }
+
+/* ---------- derived ---------- */
+const days = Object.entries(W.days || {});
+const maxDay = Math.max(1, ...days.map(d => d[1][0]));
+const isYear = /^\d{4}$/.test(W.label);
+const periodWord = isYear ? W.label : W.label.toLowerCase();
+const tools = (W.topTools || []);
+const surfaces = (W.surfaces || []).filter(s => s.name !== "Earlier sessions");
+const detailNote = W.detailStart && W.detailStart > W.rangeStart ? `Tool and token detail since ${day(W.detailStart)}; earlier transcripts were cleaned up by Claude Code.` : "";
+
+function timePersona(h) {
+  if (h < 5) return ["night owl", "after midnight"];
+  if (h < 10) return ["early bird", "before 10 AM"];
+  if (h < 17) return ["daytime regular", "between 10 and 5"];
+  if (h < 21) return ["evening regular", "after work"];
+  return ["late-nighter", "after 9 PM"];
+}
+
+/* ---------- slides ---------- */
+const SLIDES = [];
+const add = s => SLIDES.push(Object.assign({ dur: 7600, bg: C.ink, fg: C.paper, amb: C.coral }, s));
+
+/* 0. intro: every prompt becomes a dot in a year-long spiral */
+add({
+  id: "intro", dur: 0, amb: C.coral,
+  html: () => `
+    <div class="kicker fade" style="--d:200ms">Your ${isYear ? "year" : "stretch"} with Claude Code</div>
+    <div class="grow"></div>
+    <div class="h1" style="font-size:19cqw">${L("Claude", 300)}${L("Wrapped", 420)}</div>
+    <div class="giant c-lime" style="font-size:21cqw;margin-top:1cqw">${L(esc(W.label), 560)}</div>
+    <div class="gap-m"></div>
+    ${F(`Every dot is one of your ${int(W.prompts)} prompts, placed by day and hour.`, 900, "fine")}
+    <div class="gap-s"></div>
+    ${F(`<span class="pulse">Tap to start &rarr;</span>`, 1300, "kicker tap-start")}`,
+  init(s, w, h) {
+    const r = rng(7), pts = [], n = days.length || 1;
+    const hrs = W.hours, hsum = hrs.reduce((a, b) => a + b, 0) || 1;
+    const cdf = []; let acc = 0; for (const v of hrs) { acc += v / hsum; cdf.push(acc); }
+    const scale = Math.min(1, 5000 / Math.max(1, W.prompts));
+    days.forEach(([iso, [p]], i) => {
+      const k = Math.round(p * scale + (r() < (p * scale) % 1 ? 1 : 0));
+      for (let j = 0; j < k; j++) {
+        const u = r(); let hr = cdf.findIndex(c => c >= u); if (hr < 0) hr = 23;
+        pts.push({ a: (i + r()) / n, h: (hr + r()) / 24, hot: iso === W.busiestDay, s: .7 + r() * 1.2 });
+      }
+    });
+    s.pts = pts;
+  },
+  scene(ctx, w, h, t, s) {
+    const cx = w * .5, cy = h * .40, R = w * .47, r0 = w * .07;
+    const sweep = REDUCED ? 1 : easeOut(t / 3.2), rot = REDUCED ? 0 : t * .018;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(246,241,231,.05)"; ctx.lineWidth = 1;
+    for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.arc(cx, cy, r0 + (R - r0) * k / 4, 0, 7); ctx.stroke(); }
+    for (const p of s.pts) {
+      if (p.a > sweep) continue;
+      const ang = p.a * Math.PI * 2 - Math.PI / 2 + rot, rad = r0 + p.h * (R - r0);
+      const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+      const fresh = clamp((sweep - p.a) * 30, 0, 1);
+      ctx.fillStyle = p.hot ? `rgba(215,255,60,${.9 * fresh})` : `rgba(255,106,61,${.5 * fresh})`;
+      const z = p.s * (w / 420) * (1 + (1 - fresh) * 2);
+      ctx.fillRect(x - z / 2, y - z / 2, z, z);
+    }
+    // sweep hand
+    if (sweep < 1) {
+      const ang = sweep * Math.PI * 2 - Math.PI / 2 + rot;
+      const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+      g.addColorStop(0, "rgba(255,106,61,0)"); g.addColorStop(1, "rgba(255,106,61,.6)");
+      ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+});
+
+/* 1. prompts */
+add({
+  id: "prompts", bg: C.coral, fg: C.ink, amb: C.coral,
+  html: () => `
+    <div class="kicker fade">${isYear ? "This year" : esc(W.label)}</div>
+    <div class="gap-l"></div>
+    <div class="h2">${L("You sent Claude", 100)}</div>
+    <div class="giant" style="font-size:${fitSize(int(W.prompts), 27, 5)}cqw">${L(N(W.prompts), 250)}</div>
+    <div class="h2">${L("prompts.", 400)}</div>
+    <div class="grow"></div>
+    ${F(`Across <b>${plural(W.sessions, "session")}</b> and about <b>${int(W.activeHours)} hours</b> of working side by side. That&rsquo;s ${(W.activeHours / 8).toFixed(0)} full workdays.`, 1200, "body")}`,
+  init(s) { s.txt = (int(W.prompts) + "  ✦  ").repeat(6); },
+  scene(ctx, w, h, t, s) {
+    const fs = h / 7.5;
+    ctx.font = `900 ${fs}px ${DISPLAY}`;
+    ctx.lineWidth = Math.max(1, w / 300); ctx.strokeStyle = "rgba(12,11,16,.14)";
+    const tw = ctx.measureText(s.txt).width / 6;
+    for (let i = 0; i < 9; i++) {
+      const dir = i % 2 ? 1 : -1, sp = REDUCED ? 0 : t * w * .04 * dir;
+      const y = h * .08 + i * fs * .9;
+      let x = ((sp + i * 137) % tw) - tw;
+      ctx.strokeText(s.txt, x, y);
+    }
+  }
+});
+
+/* 2. calendar */
+add({
+  id: "calendar", amb: C.lime,
+  html: () => `
+    <div class="kicker fade">${W.spanDays} days in the period</div>
+    <div class="gap-m"></div>
+    <div class="giant c-lime glow-lime">${L(N(W.activeDays), 100)}</div>
+    <div class="h2">${L("days with Claude.", 250)}</div>
+    <div class="grow"></div>
+    ${W.longestStreak > 1 ? F(`<div class="kicker">Longest streak</div><div class="h2" style="font-size:7cqw;margin-top:1.5cqw">${W.longestStreak} days in a row</div><div class="small mono" style="margin-top:1cqw">${day(W.streakStart)} &ndash; ${day(W.streakEnd)}</div>`, 2300) : ""}
+    <div class="gap-m"></div>
+    ${W.busiestDay ? F(`<div class="kicker">Biggest day</div><div class="h2" style="font-size:7cqw;margin-top:1.5cqw">${day(W.busiestDay)}: ${plural(W.busiestDayPrompts, "prompt")}</div>`, 2600) : ""}`,
+  init(s, w, h) {
+    // lay every day out once: month rows for long periods, week rows for short ones
+    const cells = [], labels = [], x0 = w * .075, gw = w * .85, mid = h * .505;
+    const st = W.streakStart, en = W.streakEnd;
+    if (days.length > 92) {
+      const months = [];
+      for (const [iso, v] of days) {
+        const ym = iso.slice(0, 7);
+        if (!months.length || months[months.length - 1].ym !== ym) months.push({ ym, cells: [] });
+        months[months.length - 1].cells.push({ iso, d: +iso.slice(8), p: v[0] });
+      }
+      const M = months.slice(-24), rows = M.length, lw = w * .085;
+      const cw = (gw - lw) / 31, ch = Math.min(cw * 1.6, (h * .34) / rows), y0 = mid - rows * ch / 2;
+      M.forEach((m, r) => {
+        const mn = new Date(m.ym + "-01T00:00:00").toLocaleDateString("en-US", { month: "short" });
+        labels.push({ t: rows > 14 ? mn[0] : mn, x: x0, y: y0 + r * ch + ch / 2, fs: cw * .62 });
+        m.cells.forEach(c => cells.push({ ...c, x: x0 + lw + (c.d - 1) * cw, y: y0 + r * ch, w: cw, h: ch }));
+      });
+    } else {
+      const first = new Date(days[0][0] + "T00:00:00"), lead = (first.getDay() + 6) % 7;
+      const rows = Math.ceil((days.length + lead) / 7), cw = Math.min(gw / 7, (h * .34) / rows), gx = x0 + (gw - cw * 7) / 2;
+      const y0 = mid - rows * cw / 2 + cw * .3;
+      "MTWTFSS".split("").forEach((t, i) => labels.push({ t, x: gx + i * cw + cw * .38, y: y0 - cw * .45, fs: cw * .3 }));
+      days.forEach(([iso, v], i) => { const k = i + lead; cells.push({ iso, p: v[0], x: gx + (k % 7) * cw, y: y0 + Math.floor(k / 7) * cw, w: cw, h: cw }); });
+    }
+    cells.forEach(c => { c.streak = st && c.iso >= st && c.iso <= en; });
+    s.cells = cells; s.labels = labels;
+  },
+  scene(ctx, w, h, t, s) {
+    const total = (s.cells.length || 1) + 12, prog = REDUCED ? total : easeOut((t - .4) / 2.2) * total;
+    ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(246,241,231,.45)";
+    for (const l of s.labels) { ctx.font = `500 ${l.fs}px ${MONO}`; ctx.fillText(l.t, l.x, l.y); }
+    s.cells.forEach((c, idx) => {
+      const pad = c.w * .14, sz = c.w - pad * 2, szy = c.h - pad * 2, k = c.p / maxDay;
+      if (idx >= prog || c.p === 0) { ctx.fillStyle = "rgba(246,241,231,.06)"; ctx.fillRect(c.x + pad, c.y + pad, sz, szy); return; }
+      const pop = REDUCED ? 1 : clamp((prog - idx) / 12, 0, 1), e = Math.sqrt(k), g = (1 - pop) * sz * .5;
+      ctx.fillStyle = e > .72 ? C.lime : `rgba(255,106,61,${.25 + e * .85})`;
+      ctx.fillRect(c.x + pad - g / 2, c.y + pad - g / 2, sz + g, szy + g);
+      if (prog < total) return;
+      if (c.iso === W.busiestDay) {
+        const pulse = (Math.sin(t * 3) + 1) / 2;
+        ctx.strokeStyle = `rgba(215,255,60,${.4 + pulse * .6})`; ctx.lineWidth = Math.max(1, c.w * .1);
+        ctx.strokeRect(c.x - pad, c.y - pad, c.w + pad * 2, c.h + pad * 2);
+      }
+      if (c.streak) { ctx.fillStyle = "rgba(215,255,60,.9)"; ctx.fillRect(c.x + pad, c.y + c.h - pad * .6, sz, Math.max(1, pad * .5)); }
+    });
+  }
+});
+
+/* 3. clock */
+const [owl, owlWhen] = timePersona(W.peakHour);
+add({
+  id: "clock", bg: C.lilac, fg: C.ink, amb: C.lilac,
+  html: () => `
+    <div class="kicker fade">Your hours</div>
+    <div class="gap-s"></div>
+    <div class="h2">${L("You&rsquo;re a", 100)}</div>
+    <div class="h1" style="font-size:${fitSize(owl, 15, 10)}cqw">${L(esc(owl) + ".", 220)}</div>
+    <div class="grow"></div>
+    ${F(`Peak hour: <b>${hourLabel(W.peakHour)}</b>. ${pct(W.lateShare)} of your prompts arrived after 10 PM, and <b>${W.peakWeekday}s</b> were your busiest day.`, 2000, "body")}`,
+  scene(ctx, w, h, t) {
+    const cx = w / 2, cy = h * .53, r0 = w * .13, R = w * .38, mx = Math.max(1, ...W.hours);
+    ctx.lineCap = "round";
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+      const g = REDUCED ? 1 : easeOut((t - .3 - i * .035) / 1.1);
+      const len = (W.hours[i] / mx) * (R - r0) * g;
+      ctx.strokeStyle = i === W.peakHour ? C.coral : "rgba(12,11,16,.82)";
+      ctx.lineWidth = w * .022;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * (r0 + Math.max(len, w * .004)), cy + Math.sin(a) * (r0 + Math.max(len, w * .004))); ctx.stroke();
+    }
+    ctx.font = `600 ${w * .027}px ${MONO}`; ctx.fillStyle = "rgba(12,11,16,.6)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    [["12a", 0], ["6a", 6], ["12p", 12], ["6p", 18]].forEach(([l, i]) => {
+      const a = (i / 24) * Math.PI * 2 - Math.PI / 2; ctx.fillText(l, cx + Math.cos(a) * (R + w * .055), cy + Math.sin(a) * (R + w * .055));
+    });
+    const target = (W.peakHour / 24) * Math.PI * 2 - Math.PI / 2;
+    const a = REDUCED ? target : -Math.PI / 2 + (target + Math.PI / 2 + Math.PI * 2) * easeOut((t - .2) / 2.4);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = w * .008;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r0 * .82, cy + Math.sin(a) * r0 * .82); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cy, w * .016, 0, 7); ctx.fill();
+    ctx.textAlign = "start";
+  }
+});
+
+/* 4. tokens */
+const novels = W.outputTokens * .75 / 90000;
+add({
+  id: "tokens", amb: C.lilac,
+  html: () => `
+    <div class="kicker fade">The other side of the conversation</div>
+    <div class="gap-l"></div>
+    <div class="h2">${L("Claude wrote you", 100)}</div>
+    <div class="giant c-lilac glow-lilac" style="font-size:30cqw">${L(N(W.outputTokens, "compact"), 250)}</div>
+    <div class="h2">${L("tokens.", 400)}</div>
+    <div class="grow"></div>
+    ${F(`That&rsquo;s roughly <b>${novels >= 1 ? int(novels) + " novel" + (novels >= 1.5 ? "s" : "") : int(W.outputTokens * .75) + " words"}</b> of code, plans and answers${novels >= 1 ? "" : ""}.`, 1500, "body")}
+    <div class="gap-s"></div>
+    ${W.cacheRead ? F(`Along the way it re-read <b class="c-lilac">${compact(W.cacheRead + W.cacheWrite + W.inputTokens)}</b> tokens of context across ${int(W.replies)} replies.`, 1900, "small") : ""}
+    ${detailNote ? `<div class="gap-s"></div>` + F(detailNote, 2300, "fine") : ""}`,
+  init(s, w, h) {
+    const r = rng(11), G = "{}()<>[];=/*#$&|+-~:._0123456789abcdefxyz";
+    const n = Math.round(clamp(Math.log10(Math.max(10, W.outputTokens)) * 45, 120, 420));
+    s.p = Array.from({ length: n }, () => ({ x: r() * w, y: r() * h, v: (.02 + r() * .08) * h, c: G[(r() * G.length) | 0], z: .6 + r() * 1.4, a: .1 + r() * .45 }));
+  },
+  scene(ctx, w, h, t, s, dt) {
+    ctx.globalCompositeOperation = "lighter";
+    ctx.textAlign = "center";
+    for (const p of s.p) {
+      if (!REDUCED) { p.y -= p.v * dt; if (p.y < -20) { p.y = h + 20; } }
+      ctx.font = `500 ${w * .028 * p.z}px ${MONO}`;
+      ctx.fillStyle = `rgba(185,166,255,${p.a})`;
+      ctx.fillText(p.c, p.x, p.y);
+    }
+    ctx.textAlign = "start";
+    ctx.globalCompositeOperation = "source-over";
+  }
+});
+
+/* 5. projects */
+if ((W.topProjects || []).length) {
+  const P = W.topProjects, top = P[0], mxh = Math.max(...P.map(p => p.hours || p.prompts / 20), .1);
+  add({
+    id: "projects", bg: C.lime, fg: C.ink, amb: C.lime,
+    html: () => `
+      <div class="kicker fade">Your top project</div>
+      <div class="gap-s"></div>
+      <div class="h1" style="font-size:${fitSize(top.name, 15, 9)}cqw;word-break:break-word">${L(esc(top.name), 120)}</div>
+      ${F(`<span class="mono">${int(top.hours)} h &middot; ${plural(top.prompts, "prompt")} &middot; ${plural(top.sessions, "session")}</span>`, 500, "small")}
+      <div class="grow"></div>
+      <div class="giant outline" style="font-size:30cqw">${L(pct(top.hours / Math.max(.1, W.activeHours)), 700)}</div>
+      ${F(`of all your hours with Claude went here.`, 900, "body")}
+      <div class="grow"></div>
+      <div class="kicker fade" style="--d:800ms">Top ${P.length} of ${W.projectCount} projects${W.scratchHours ? ` &middot; plus ${int(W.scratchHours)} h of scratch chats` : ""}</div>
+      <div class="gap-m"></div>
+      <div class="rows">
+        ${P.map((p, i) => F(`<div class="row"><span class="rk">0${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="vl">${int(p.hours)} h</span>
+          <div class="bar solid"><i style="--w:${(100 * (p.hours || p.prompts / 20) / mxh).toFixed(1)}%;--d:${1100 + i * 140}ms;background:${C.ink}"></i></div></div>`, 900 + i * 140)).join("")}
+      </div>`
+  });
+}
+
+/* 6. tools */
+if (tools.length) {
+  const T = tools.slice(0, 5), t0 = T[0], cmd = (W.commands || [])[0];
+  add({
+    id: "tools", amb: C.lime,
+    html: () => `
+      <div class="kicker fade">Your most-used tool</div>
+      <div class="gap-s"></div>
+      <div class="big c-lime glow-lime" style="font-size:${fitSize(t0.name, 22, 7)}cqw">${L(esc(t0.name), 120)}</div>
+      ${F(`<span class="mono">${int(t0.count)} calls &middot; ${pct(t0.count / Math.max(1, W.toolCalls))} of everything Claude did</span>`, 500, "small")}
+      <div class="grow"></div>
+      <div class="rows">
+        ${T.slice(1).map((x, i) => F(`<div class="row"><span class="rk">0${i + 2}</span><span class="nm" style="font-size:5.2cqw">${esc(x.name)}</span><span class="vl">${compact(x.count)}</span></div>`, 1400 + i * 130)).join("")}
+      </div>
+      <div class="gap-m"></div>
+      ${F(`<b>${int(W.toolCalls)}</b> tool calls in total.${cmd ? ` Favorite shell command: <b class="mono c-lime">${esc(cmd.name)}</b>, run ${int(cmd.count)} times.` : ""}`, 2100, "small")}`,
+    init(s) {
+      const r = rng(5), mx = Math.log(T[0].count + 1);
+      s.rings = T.map((x, i) => ({ n: Math.round(8 + 60 * Math.log(x.count + 1) / mx), sp: (.12 + r() * .1) * (i % 2 ? -1 : 1), off: r() * 6, i }));
+    },
+    scene(ctx, w, h, t, s) {
+      const cx = w * .5, cy = h * .45;
+      ctx.globalCompositeOperation = "lighter";
+      s.rings.forEach(rg => {
+        const R = w * (.2 + rg.i * .075) * (REDUCED ? 1 : easeOut((t - rg.i * .12) / 1.4));
+        ctx.strokeStyle = rg.i === 0 ? "rgba(215,255,60,.16)" : "rgba(246,241,231,.05)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .42, -.25, 0, 7); ctx.stroke();
+        for (let k = 0; k < rg.n; k++) {
+          const a = rg.off + k / rg.n * Math.PI * 2 + (REDUCED ? 0 : t * rg.sp);
+          const x = Math.cos(a) * R, y = Math.sin(a) * R * .42, ca = Math.cos(-.25), sa = Math.sin(-.25);
+          const px = cx + x * ca - y * sa, py = cy + x * sa + y * ca, depth = (Math.sin(a) + 1) / 2;
+          ctx.fillStyle = rg.i === 0 ? `rgba(215,255,60,${.25 + depth * .6})` : `rgba(246,241,231,${.08 + depth * .3})`;
+          const z = (rg.i === 0 ? 2.6 : 1.8) * (w / 420) * (.6 + depth * .6);
+          ctx.beginPath(); ctx.arc(px, py, z, 0, 7); ctx.fill();
+        }
+      });
+      ctx.globalCompositeOperation = "source-over";
+    }
+  });
+}
+
+/* 7. code */
+if (W.linesWritten > 0) {
+  const Lg = (W.languages || []).slice(0, 8);
+  add({
+    id: "code", bg: C.coral, fg: C.ink, amb: C.coral,
+    html: () => `
+      <div class="kicker fade">What you built</div>
+      <div class="gap-m"></div>
+      <div class="giant" style="font-size:${fitSize(int(W.linesWritten), 24, 7)}cqw">${L(N(W.linesWritten), 100)}</div>
+      <div class="h2">${L("lines of code written", 250)}</div>
+      ${F(`across <b>${int(W.filesTouched)} files</b>.`, 600, "body")}
+      <div class="grow"></div>
+      ${Lg.length ? F(`Top language: <b>${esc(Lg[0].name)}</b> &middot; ${compact(Lg[0].lines)} lines`, 1900, "body") : ""}`,
+    init(s, w, h) {
+      const r = rng(3), mx = Math.max(...Lg.map(l => l.lines + l.edits * 20), 1);
+      const area = w * h * .11;
+      const tot = Lg.reduce((a, l) => a + Math.sqrt(l.lines + l.edits * 20), 0) || 1;
+      s.b = Lg.map((l, i) => {
+        const rr = Math.sqrt(area * (Math.sqrt(l.lines + l.edits * 20) / tot) / Math.PI) * 1.15;
+        return { l, r: rr, x: w * .5 + (r() - .5) * w * .5, y: h * .63 + (r() - .5) * h * .12, vx: 0, vy: 0, i, ph: r() * 6 };
+      });
+      for (let it = 0; it < 220; it++) relax(s.b, w, h);
+    },
+    scene(ctx, w, h, t, s) {
+      relax(s.b, w, h);
+      s.b.forEach(b => {
+        const g = REDUCED ? 1 : easeOut((t - .6 - b.i * .12) / .9), fl = REDUCED ? 0 : Math.sin(t * .8 + b.ph) * w * .006;
+        const R = b.r * g; if (R < 1) return;
+        ctx.fillStyle = b.i === 0 ? C.ink : "rgba(12,11,16,.82)";
+        ctx.beginPath(); ctx.arc(b.x, b.y + fl, R, 0, 7); ctx.fill();
+        const fs = clamp(R * .32, w * .022, w * .06);
+        ctx.fillStyle = b.i === 0 ? C.lime : C.paper; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `750 ${fs}px ${DISPLAY}`;
+        if (R > w * .055) {
+          ctx.fillText(b.l.name, b.x, b.y + fl - fs * .25);
+          ctx.font = `500 ${fs * .55}px ${MONO}`; ctx.globalAlpha = .7;
+          ctx.fillText(compact(b.l.lines), b.x, b.y + fl + fs * .55); ctx.globalAlpha = 1;
+        }
+      });
+      ctx.textAlign = "start";
+    }
+  });
+}
+function relax(B, w, h) {
+  const cx = w * .5, cy = h * .64;
+  for (const b of B) { b.vx += (cx - b.x) * .004; b.vy += (cy - b.y) * .006; }
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    const a = B[i], b = B[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = a.r + b.r + w * .012;
+    if (d < m) { const k = (m - d) / d * .5; a.vx -= dx * k * .5; a.vy -= dy * k * .5; b.vx += dx * k * .5; b.vy += dy * k * .5; }
+  }
+  for (const b of B) { b.x += b.vx; b.y += b.vy; b.vx *= .6; b.vy *= .6; b.x = clamp(b.x, b.r, w - b.r); }
+}
+
+/* 8. models */
+if ((W.models || []).length) {
+  const M = W.models, tot = M.reduce((a, m) => a + m.tokens, 0) || 1;
+  const MC = [C.lilac, "#8a73ee", "#e3dbff", "#5f4bc0", "#cfc2ff", "#3f3288"];
+  add({
+    id: "models", amb: C.lilac,
+    html: () => `
+      <div class="kicker fade">Your model lineup</div>
+      <div class="gap-m"></div>
+      <div class="h1" style="font-size:${fitSize(M[0].name, 14, 9)}cqw">${L(`<span class="c-lilac">${esc(M[0].name)}</span>`, 100)}</div>
+      <div class="h2">${L(`wrote ${pct(M[0].tokens / tot)} of it.`, 230)}</div>
+      <div class="gap-l"></div>
+      <div class="stack fade" style="--d:600ms">${M.map((m, i) => `<i style="flex:${Math.max(m.tokens / tot, .012)};background:${MC[i % MC.length]};--d:${700 + i * 120}ms"></i>`).join("")}</div>
+      <div class="gap-m"></div>
+      <div class="rows" style="gap:2.6cqw">
+        ${M.map((m, i) => F(`<div class="row" style="grid-template-columns:1fr auto"><span class="nm" style="font-size:4.6cqw"><span class="dot" style="background:${MC[i % MC.length]}"></span>${esc(m.name)}</span><span class="vl">${compact(m.tokens)} &middot; ${pct(m.tokens / tot)}</span></div>`, 1000 + i * 110)).join("")}
+      </div>
+      <div class="grow"></div>
+      ${surfaces.length > 1 ? F(`You worked mostly in the <b>${esc(surfaces[0].name)}</b> (${int(surfaces[0].hours)} h), then ${surfaces.slice(1).map(s => `${esc(s.name)} (${int(s.hours)} h)`).join(", ")}.`, 1900, "small") : ""}`,
+    init(s, w, h) {
+      const vals = days.filter(d => !W.detailStart || d[0] >= W.detailStart).map(d => d[1][1]); s.v = vals; s.mx = Math.max(1, ...vals);
+    },
+    scene(ctx, w, h, t, s) {
+      const n = s.v.length; if (n < 2) return;
+      const y0 = h, hh = h * .2, prog = REDUCED ? 1 : easeOut((t - .5) / 2.5);
+      const g = ctx.createLinearGradient(0, y0 - hh, 0, y0);
+      g.addColorStop(0, "rgba(185,166,255,.32)"); g.addColorStop(1, "rgba(185,166,255,0)");
+      ctx.beginPath(); ctx.moveTo(0, y0);
+      const lim = Math.floor(prog * (n - 1));
+      for (let i = 0; i <= lim; i++) ctx.lineTo(i / (n - 1) * w, y0 - Math.sqrt(s.v[i] / s.mx) * hh);
+      ctx.lineTo(lim / (n - 1) * w, y0); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i <= lim; i++) ctx[i ? "lineTo" : "moveTo"](i / (n - 1) * w, y0 - Math.sqrt(s.v[i] / s.mx) * hh);
+      ctx.strokeStyle = "rgba(185,166,255,.8)"; ctx.lineWidth = Math.max(1, w / 400); ctx.stroke();
+    }
+  });
+}
+
+/* 9. fun facts */
+{
+  const pool = [
+    [W.interrupts, "times you hit the brakes mid-reply"],
+    [W.compactions, "times the context filled up and got compacted"],
+    [W.subagents, "subagents sent off on side quests"],
+    [W.prs, `pull requests opened${W.prRepos > 1 ? ` across ${W.prRepos} repos` : ""}`],
+    [W.webSearches, "web searches on your behalf"],
+    [W.longestSessionHours, `hours in your longest session${W.longestSessionDate ? ` (${day(W.longestSessionDate)})` : ""}`, "h1"],
+    [W.please, `&ldquo;please&rdquo;s${W.thanks ? ` and ${int(W.thanks)} &ldquo;thanks&rdquo;` : ""}`],
+    [W.longestPrompt, "words in your longest prompt"],
+    [(W.skills || []).reduce((a, s) => a + s.count, 0), "skills loaded"],
+  ].filter(f => f[0] > 0).slice(0, 6);
+  if (pool.length >= 2) add({
+    id: "facts", bg: C.lilac, fg: C.ink, amb: C.lilac,
+    html: () => `
+      <div class="kicker fade">The small print</div>
+      <div class="gap-s"></div>
+      <div class="h2">${L("Some numbers you", 100)}${L("didn&rsquo;t ask for.", 200)}</div>
+      <div class="grow"></div>
+      <div class="facts">${pool.map(([v, t, f], i) => F(`<div class="fact"><div class="n">${N(v, f || "int")}</div><div class="t">${t}</div></div>`, 500 + i * 160)).join("")}</div>`
+  });
+}
+
+/* 10. words */
+if ((W.words || []).length >= 5) {
+  const Wd = W.words.slice(0, 36);
+  add({
+    id: "words", amb: C.lime,
+    html: () => `
+      <div class="kicker fade">In your own words</div>
+      <div class="gap-s"></div>
+      <div class="h2">${L("Your most-typed word", 100)}</div>
+      <div class="big c-lime glow-lime" style="font-size:${fitSize(Wd[0].w, 22, 7)}cqw">${L("&ldquo;" + esc(Wd[0].w) + "&rdquo;", 250)}</div>
+      ${F(`<span class="mono">${int(Wd[0].n)} times, out of ${compact(W.totalWords)} words you typed</span>`, 600, "small")}`,
+    init(s, w, h) {
+      const cv = document.createElement("canvas").getContext("2d"), placed = [], mx = Wd[1].n;
+      const cx = w * .5, cy = h * .68;
+      s.items = [];
+      Wd.slice(1).forEach((x, i) => {
+        const fs = w * (.03 + .06 * Math.sqrt(x.n / mx));
+        cv.font = `750 ${fs}px ${DISPLAY}`;
+        const tw = cv.measureText(x.w).width, th = fs * .95;
+        for (let k = 0; k < 900; k++) {
+          const a = k * .35, rr = k * w * .0016;
+          const px = cx + Math.cos(a) * rr * 1.35 - tw / 2, py = cy + Math.sin(a) * rr * .8 - th / 2;
+          if (px < w * .05 || px + tw > w * .95 || py < h * .47 || py + th > h * .94) continue;
+          if (placed.every(b => px > b.x + b.w + 6 || px + tw + 6 < b.x || py > b.y + b.h || py + th < b.y)) {
+            placed.push({ x: px, y: py, w: tw, h: th }); s.items.push({ w: x.w, fs, x: px, y: py + th * .8, i, a: .35 + .6 * Math.sqrt(x.n / mx) });
+            break;
+          }
+        }
+      });
+    },
+    scene(ctx, w, h, t, s) {
+      for (const it of s.items) {
+        const g = REDUCED ? 1 : clamp((t - .8 - it.i * .06) / .6, 0, 1); if (!g) continue;
+        ctx.font = `750 ${it.fs}px ${DISPLAY}`; ctx.fillStyle = `rgba(246,241,231,${it.a * g})`;
+        ctx.fillText(it.w, it.x, it.y + (1 - easeOut(g)) * w * .03);
+      }
+    }
+  });
+}
+
+/* 11. persona */
+const PZ = W.persona || { title: "The Builder", line: "", traits: [] };
+add({
+  id: "persona", bg: C.coral, fg: C.ink, amb: C.coral, dur: 9000,
+  html: () => `
+    <div class="kicker fade">Your Claude personality</div>
+    <div class="gap-s"></div>
+    <div class="h1" style="font-size:${fitSize(PZ.title, 14.5, 16)}cqw">${PZ.title.split(" ").reduce((a, w) => { const l = a[a.length - 1]; if (l && (l + " " + w).length <= 11) a[a.length - 1] = l + " " + w; else a.push(w); return a; }, []).map((ln, i) => L(esc(ln), 150 + i * 120)).join("")}</div>
+    <div class="grow"></div>
+    ${F(`Your tool mix, compared with a typical one`, 1400, "fine")}
+    <div class="gap-s"></div>
+    ${F(esc(PZ.line), 1700, "body")}
+    <div class="gap-m"></div>
+    ${F(`<div class="traits">${PZ.traits.map(t => `<span>${esc(t)}</span>`).join("")}</div>`, 2100)}`,
+  init(s) {
+    const keys = ["build", "read", "shell", "delegate", "research", "connect", "explore"];
+    const names = ["build", "read", "shell", "delegate", "research", "connect", "browse"];
+    const tot = keys.reduce((a, k) => a + (W.toolMix[k] || 0), 0) || 1, vs = PZ.vsTypical;
+    s.ax = keys.map((k, i) => ({ n: names[i], v: Math.sqrt(vs ? vs[k] || 0 : (W.toolMix[k] || 0) / tot), hit: k === PZ.style }));
+  },
+  scene(ctx, w, h, t, s) {
+    const cx = w * .5, cy = h * .545, R = w * .25, n = s.ax.length, g = REDUCED ? 1 : easeOut((t - .3) / 1.8);
+    const rot = REDUCED ? 0 : Math.sin(t * .3) * .05;
+    ctx.strokeStyle = "rgba(12,11,16,.18)"; ctx.lineWidth = 1;
+    for (let k = 1; k <= 3; k++) {
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2 + rot; ctx[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * R * k / 3, cy + Math.sin(a) * R * k / 3); }
+      ctx.stroke();
+    }
+    const mx = Math.max(...s.ax.map(a => a.v), .01);
+    ctx.beginPath();
+    s.ax.forEach((ax, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2 + rot, r = R * (.08 + .92 * ax.v / mx) * g; ctx[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * r, cy + Math.sin(a) * r); });
+    ctx.closePath(); ctx.fillStyle = "rgba(12,11,16,.88)"; ctx.fill();
+    ctx.font = `600 ${w * .026}px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    s.ax.forEach((ax, i) => {
+      const a = i / n * Math.PI * 2 - Math.PI / 2 + rot, r = R * (.08 + .92 * ax.v / mx) * g;
+      if (ax.hit) { ctx.fillStyle = C.lime; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, w * .016, 0, 7); ctx.fill(); }
+      ctx.fillStyle = ax.hit ? C.ink : "rgba(12,11,16,.55)";
+      ctx.fillText(ax.n.toUpperCase(), cx + Math.cos(a) * (R + w * .07), cy + Math.sin(a) * (R + w * .07));
+    });
+    ctx.textAlign = "start";
+  }
+});
+
+/* 12. summary poster (canvas, so "Save image" matches exactly) */
+add({
+  id: "summary", dur: 0, amb: C.coral,
+  html: () => `<div class="actions"><button id="save" type="button">Save image</button><button id="again" class="alt" type="button">Watch again</button></div>
+    <div class="sr">Summary: ${esc(PZ.title)}. ${int(W.prompts)} prompts, ${int(W.activeHours)} hours, ${compact(W.outputTokens)} tokens written.</div>`,
+  scene(ctx, w, h, t) { drawPoster(ctx, w, h, REDUCED ? 9 : t, true); }
+});
+
+function drawPoster(ctx, w, h, t, onScreen) {
+  const u = w / 100, ap = k => clamp((t - k * .12) / .6, 0, 1);
+  const A = (k, fn) => { const a = easeOut(ap(k)); if (!a) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 3 * u); fn(); ctx.restore(); };
+  ctx.fillStyle = C.ink; ctx.fillRect(0, 0, w, h);
+  const x0 = 7 * u, x1 = w - 7 * u;
+  let y = onScreen ? 9 * u : 10 * u;
+  ctx.textBaseline = "alphabetic";
+  if (!onScreen) A(0, () => {
+    ctx.font = `600 ${2.8 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.6)";
+    ctx.fillText("CLAUDE WRAPPED", x0, y); ctx.textAlign = "right"; ctx.fillStyle = C.lime; ctx.fillText(W.label.toUpperCase(), x1, y); ctx.textAlign = "start";
+  });
+  y += 11 * u;
+  const fs = 9.5 * u; ctx.font = `850 ${fs}px ${DISPLAY}`;
+  const lines = []; let cur = "";
+  for (const wd of PZ.title.split(" ")) { const tr = cur ? cur + " " + wd : wd; if (ctx.measureText(tr).width > x1 - x0 && cur) { lines.push(cur); cur = wd; } else cur = tr; }
+  lines.push(cur);
+  A(1, () => { ctx.font = `850 ${fs}px ${DISPLAY}`; ctx.fillStyle = C.coral; lines.forEach((l, i) => ctx.fillText(l, x0, y + i * fs * .95)); });
+  y += (lines.length - 1) * fs * .95;
+  y += 7 * u;
+  // heat strip
+  A(2, () => {
+    const n = days.length, cols = Math.ceil(n / 7) || 1, cw = (x1 - x0) / cols, ch = Math.min(cw, 1.8 * u);
+    days.forEach(([iso, [p]], i) => {
+      const c = Math.floor(i / 7), r = i % 7, k = Math.sqrt(p / maxDay);
+      ctx.fillStyle = p === 0 ? "rgba(246,241,231,.06)" : k > .72 ? C.lime : `rgba(255,106,61,${.25 + k * .85})`;
+      ctx.fillRect(x0 + c * cw + cw * .1, y + r * ch + ch * .1, cw * .8, ch * .8);
+    });
+  });
+  y += 7 * 1.8 * u + 9 * u;
+  const col = (k, title, items, x, isLilac) => A(k, () => {
+    ctx.font = `600 ${2.5 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(title, x, y);
+    items.slice(0, 5).forEach((it, i) => {
+      const yy = y + 6.4 * u + i * 5.6 * u;
+      ctx.font = `600 ${2.6 * u}px ${MONO}`; ctx.fillStyle = i === 0 ? C.lime : "rgba(246,241,231,.45)"; ctx.fillText(String(i + 1), x, yy);
+      ctx.font = `${i === 0 ? 800 : 650} ${4 * u}px ${DISPLAY}`; ctx.fillStyle = i === 0 ? C.paper : "rgba(246,241,231,.85)";
+      let s = it; while (ctx.measureText(s).width > 36 * u && s.length > 3) s = s.slice(0, -2);
+      if (s !== it) s = s.slice(0, -1) + "…";
+      ctx.fillText(s, x + 4.5 * u, yy);
+    });
+  });
+  col(3, "TOP PROJECTS", (W.topProjects || []).map(p => p.name), x0);
+  col(4, "TOP TOOLS", tools.map(t => t.name), w * .53);
+  y += 6.4 * u + 5 * 5.6 * u + 6 * u;
+  const stats = [[compact(W.prompts), "prompts"], [int(W.activeHours) + "h", "together"], [compact(W.outputTokens), "tokens written"], [compact(W.linesWritten), "lines of code"]];
+  stats.forEach(([v, l], i) => A(5 + i * .5, () => {
+    const x = i % 2 ? w * .53 : x0, yy = y + Math.floor(i / 2) * 17 * u;
+    ctx.font = `900 ${10.5 * u}px ${DISPLAY}`; ctx.fillStyle = i === 2 ? C.lilac : C.paper; ctx.fillText(v, x, yy + 9 * u);
+    ctx.font = `600 ${2.5 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(l.toUpperCase(), x, yy + 13.5 * u);
+  }));
+  if (!onScreen || h / w > 1.95) {
+    y += 2 * 17 * u + 4 * u;
+    const extra = [
+      ["PEAK HOUR", hourLabel(W.peakHour)],
+      ["LONGEST STREAK", plural(W.longestStreak, "day")],
+      ["TOP LANGUAGE", (W.languages || [])[0]?.name || "—"],
+      (W.words || []).length ? ["MOST-TYPED WORD", "“" + W.words[0].w + "”"] : ["TOP MODEL", (W.models || [])[0]?.name || "—"],
+    ];
+    A(7.5, () => {
+    ctx.strokeStyle = "rgba(246,241,231,.1)"; ctx.lineWidth = Math.max(1, u * .15);
+    ctx.beginPath(); ctx.moveTo(x0, y - 2 * u); ctx.lineTo(x1, y - 2 * u); ctx.stroke();
+    extra.forEach(([l, v], i) => {
+      const x = i % 2 ? w * .53 : x0, yy = y + 4 * u + Math.floor(i / 2) * 12 * u;
+      ctx.font = `600 ${2.4 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(l, x, yy);
+      ctx.font = `750 ${5 * u}px ${DISPLAY}`; ctx.fillStyle = i === 3 ? C.lime : C.paper; ctx.fillText(v, x, yy + 6 * u);
+    });
+    });
+  }
+  if (!onScreen) {
+    ctx.font = `500 ${2.2 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.35)";
+    ctx.fillText(`Made locally from Claude Code history · ${day(W.rangeStart)} – ${day(W.rangeEnd)}`, x0, h - 6 * u);
+  }
+}
+
+/* ---------- player ---------- */
+const stage = $("#stage"), bars = $("#bars");
+$("#brand-year").textContent = W.label;
+const Q = new URLSearchParams(location.search), T_OFF = +Q.get("t") || 0;  // ?slide=3&t=5 jumps ahead (handy for screenshots)
+if (T_OFF) document.body.classList.add("still");
+let cur = -1, elapsed = 0, paused = false, last = performance.now(), slideT = 0;
+const els = SLIDES.map((s, i) => {
+  const el = document.createElement("section");
+  el.className = "slide"; el.dataset.id = s.id;
+  el.style.setProperty("--bg", s.bg); el.style.setProperty("--fg", s.fg);
+  el.setAttribute("aria-roledescription", "slide"); el.setAttribute("aria-label", `${i + 1} of ${SLIDES.length}`);
+  el.innerHTML = `<canvas class="bg" aria-hidden="true"></canvas><div class="content">${s.html()}</div>`;
+  stage.insertBefore(el, $("#bars"));
+  s.el = el; s.cv = el.querySelector("canvas"); s.ctx = s.cv.getContext("2d"); s.state = {};
+  const b = document.createElement("div"); b.innerHTML = "<i></i>"; bars.appendChild(b); s.bar = b.firstChild;
+  return el;
+});
+
+function sizeCanvas(s) {
+  const r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  s.cv.width = Math.round(r.width * dpr); s.cv.height = Math.round(r.height * dpr);
+  s.w = r.width; s.h = r.height; s.dpr = dpr;
+  s.state = {}; s.init && s.init(s.state, s.w, s.h);
+}
+
+function go(i, ox, oy) {
+  i = clamp(i, 0, SLIDES.length - 1);
+  if (i === cur) return;
+  const prev = SLIDES[cur];
+  if (prev) { prev.el.classList.remove("active", "wipe"); prev.el.classList.add("leaving"); setTimeout(() => prev.el.classList.remove("leaving"), 760); }
+  cur = i; elapsed = 0; slideT = T_OFF;
+  const s = SLIDES[i];
+  s.el.style.setProperty("--ox", (ox ?? 80) + "%"); s.el.style.setProperty("--oy", (oy ?? 50) + "%");
+  sizeCanvas(s);
+  // restart CSS animations
+  s.el.classList.remove("active", "wipe"); void s.el.offsetWidth; s.el.classList.add("active"); if (prev) s.el.classList.add("wipe");
+  s.el.querySelectorAll("[data-count]").forEach(n => { n._v = +n.dataset.count; n.textContent = FMT[n.dataset.fmt](REDUCED ? n._v : 0); });
+  $("#ambient").style.setProperty("--amb", s.amb);
+  SLIDES.forEach((x, k) => { x.bar.style.width = k < i ? "100%" : "0%"; });
+  $("#hint").classList.toggle("show", s.dur === 0 && s.id !== "summary");
+  $("#hint").textContent = s.id === "intro" ? "" : "tap to continue";
+  $("#live").textContent = s.el.querySelector(".content").innerText.replace(/\s+/g, " ").slice(0, 300);
+  stage.style.background = s.bg; stage.style.setProperty("--chrome", s.fg);
+  if (s.id === "summary") {
+    $("#save").onclick = e => { e.stopPropagation(); savePoster(); };
+    $("#again").onclick = e => { e.stopPropagation(); go(0); };
+  }
+}
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const s = SLIDES[cur];
+  if (s) {
+    if (!paused) { elapsed += dt * 1000; slideT += dt; }
+    if (s.dur) {
+      s.bar.style.width = Math.min(100, elapsed / s.dur * 100) + "%";
+      if (elapsed >= s.dur && cur < SLIDES.length - 1) go(cur + 1);
+    } else s.bar.style.width = "100%";
+    const ctx = s.ctx;
+    ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); ctx.clearRect(0, 0, s.w, s.h);
+    s.scene && s.scene(ctx, s.w, s.h, slideT, s.state, paused ? 0 : dt);
+    s.el.querySelectorAll("[data-count]").forEach(n => {
+      const delay = 0.35, k = REDUCED ? 1 : easeOut((slideT - delay) / 1.6);
+      n.textContent = FMT[n.dataset.fmt](n._v * k);
+    });
+  }
+  requestAnimationFrame(frame);
+}
+
+function savePoster() {
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
+  drawPoster(cv.getContext("2d"), 1080, 1920, 99, false);
+  cv.toBlob(b => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b);
+    a.download = `claude-wrapped-${W.label.toLowerCase().replace(/\s+/g, "-")}.png`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, "image/png");
+}
+
+/* input: tap right to advance, left to go back, hold to pause */
+let downAt = 0, holdTimer = 0, held = false;
+stage.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  downAt = performance.now(); held = false;
+  holdTimer = setTimeout(() => { held = true; paused = true; stage.classList.add("is-paused"); }, 260);
+});
+stage.addEventListener("pointerup", e => {
+  if (e.target.closest("button")) return;
+  clearTimeout(holdTimer);
+  if (held) { paused = false; stage.classList.remove("is-paused"); return; }
+  const r = stage.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if (fx < .3 && cur > 0) go(cur - 1, fx * 100, fy * 100); else go(cur + 1, fx * 100, fy * 100);
+});
+stage.addEventListener("pointerleave", () => { clearTimeout(holdTimer); if (held) { held = false; paused = false; stage.classList.remove("is-paused"); } });
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); go(cur + 1); }
+  else if (e.key === "ArrowLeft") go(cur - 1);
+  else if (e.key === " ") { e.preventDefault(); paused = !paused; stage.classList.toggle("is-paused", paused); }
+  else if (e.key === "Home") go(0);
+  else if (e.key === "End") go(SLIDES.length - 1);
+});
+addEventListener("resize", () => { const s = SLIDES[cur]; if (s) sizeCanvas(s); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { paused = true; } else if (!held) { paused = false; stage.classList.remove("is-paused"); } });
+
+const startAt = Q.get("slide") ?? location.hash.replace("#", "");
+const startIdx = isNaN(parseInt(startAt)) ? Math.max(0, SLIDES.findIndex(s => s.id === startAt)) : +startAt;
+go(startIdx || 0);
+requestAnimationFrame(frame);
+
+/* ---------- demo data, used only when this template is opened directly ---------- */
+function demoData() {
+  const r = rng(42), d = {}, start = new Date(new Date().getFullYear(), 0, 1), today = new Date();
+  let prompts = 0;
+  for (let t = new Date(start); t <= today; t.setDate(t.getDate() + 1)) {
+    const wk = t.getDay() % 6 === 0, p = r() < (wk ? .35 : .75) ? Math.round(r() * r() * 60) : 0;
+    prompts += p; d[t.toISOString().slice(0, 10)] = [p, p * 2400 + Math.round(r() * 9000)];
+  }
+  const busiest = Object.entries(d).sort((a, b) => b[1][0] - a[1][0])[0][0];
+  const hours = Array.from({ length: 24 }, (_, h) => Math.round(40 + 60 * Math.sin((h - 9) / 24 * Math.PI * 2) ** 2 + (h > 21 ? 40 : 0)));
+  return {
+    label: String(start.getFullYear()), rangeStart: start.toISOString().slice(0, 10), rangeEnd: today.toISOString().slice(0, 10),
+    prompts, sessions: 212, activeHours: 318.4, activeDays: Object.values(d).filter(v => v[0]).length, spanDays: Object.keys(d).length,
+    longestStreak: 19, streakStart: start.toISOString().slice(0, 10), streakEnd: start.toISOString().slice(0, 10), busiestDay: busiest, busiestDayPrompts: d[busiest][0],
+    days: d, hours, peakHour: 22, peakWeekday: "Tuesday", lateShare: .31, weekendShare: .18,
+    outputTokens: 21400000, inputTokens: 420000, cacheRead: 3100000000, cacheWrite: 90000000, replies: 38000,
+    models: [{ name: "Opus", tokens: 12e6 }, { name: "Sonnet", tokens: 7e6 }, { name: "Haiku", tokens: 2.4e6 }],
+    toolCalls: 52000, topTools: [{ name: "Bash", count: 19000 }, { name: "Read", count: 12000 }, { name: "Edit", count: 9000 }, { name: "Grep", count: 5200 }, { name: "Write", count: 3100 }],
+    toolMix: { build: 12000, read: 17000, shell: 19000, delegate: 600, research: 900, connect: 1400, explore: 300 },
+    commands: [{ name: "git", count: 4100 }], skills: [{ name: "demo", count: 12 }],
+    linesWritten: 184000, filesTouched: 2300,
+    languages: [{ name: "TypeScript", lines: 82000, edits: 4000 }, { name: "Python", lines: 51000, edits: 2600 }, { name: "CSS", lines: 14000, edits: 700 }, { name: "Markdown", lines: 12000, edits: 900 }, { name: "Rust", lines: 9000, edits: 300 }, { name: "JSON", lines: 4000, edits: 500 }],
+    topProjects: [{ name: "orbit-api", hours: 120, prompts: 980, sessions: 61 }, { name: "garden-ui", hours: 74, prompts: 610, sessions: 40 }, { name: "dotfiles", hours: 22, prompts: 150, sessions: 18 }, { name: "notes-sync", hours: 15, prompts: 120, sessions: 9 }, { name: "scratch", hours: 9, prompts: 88, sessions: 30 }],
+    projectCount: 14, surfaces: [{ name: "Terminal", hours: 210 }, { name: "VS Code", hours: 90 }],
+    words: "test build fix page api error file component style deploy branch schema query auth button layout route cache docs types".split(" ").map((w, i) => ({ w, n: 300 - i * 12 })),
+    totalWords: 160000, longestPrompt: 940, please: 212, thanks: 140, interrupts: 96, compactions: 41, prs: 37, prRepos: 4, webSearches: 380,
+    longestSessionHours: 7.5, longestSessionDate: start.toISOString().slice(0, 10), subagents: 140,
+    persona: { title: "The Late Night Operator", line: "The terminal is your instrument, and you hit your stride when the house goes quiet.", traits: ["Steady pacer", "Impeccably polite", "Streak keeper"], style: "shell" },
+  };
+}
+</script>
+</body>
+</html>

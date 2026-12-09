@@ -1,0 +1,11 @@
+{
+  "name": "claude-wrapped",
+  "owner": { "name": "claude-wrapped contributors" },
+  "plugins": [
+    {
+      "name": "claude-wrapped",
+      "source": "./",
+      "description": "Your year with Claude Code as an animated, story-style HTML page, generated locally from your session history."
+    }
+  ]
+}

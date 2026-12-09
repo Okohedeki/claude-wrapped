@@ -1,0 +1,7 @@
+# generated pages and stats contain personal usage data
+claude-wrapped-*.html
+*.wrapped.json
+stats*.json
+*.png
+__pycache__/
+.DS_Store
