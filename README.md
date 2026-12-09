@@ -1,9 +1,9 @@
 # Claude Wrapped
 
 Your year with Claude Code, as an animated story you tap through. Guess your prompt count, meet
-your top projects as trading cards, flip through your languages like records, find out what year
-you code like it is, and finish with a poster you can save as an image, all to a soundtrack the
-page composes as you go.
+your top projects as trading cards, flip through your languages like records, see how much each prompt set
+Claude to work on, and finish with an itemized receipt you can save as an image, all to a soundtrack
+the page composes as you go.
 
 It's built from the session history Claude Code already keeps on your machine. One Python script,
 standard library only, no network calls. The output is a single self-contained HTML file. When you
@@ -20,7 +20,7 @@ its chapter names and a few lines along the way.
 | Calendar | Active days, longest streak, biggest day |
 | Clock | Your activity by hour and your peak hour |
 | Relationship status | You and Claude: going steady, long-distance, it's complicated... |
-| Work genres | Your top 5 kinds of work, and how they shifted month to month |
+| Kinds of work | What you used Claude for (building, debugging, design...) and how it shifted month to month |
 | Top sessions | Quiz: which session was your longest? Then the top 5 |
 | Project cards | Your top 5 projects as trading cards, with rarity and a monthly sparkline |
 | Language crate | Lines written, then flip through your languages like records |
@@ -29,15 +29,14 @@ its chapter names and a few lines along the way.
 | Tokens | Tokens Claude wrote for you, and how much context it re-read |
 | Reading list | The sites Claude read most for you, on a bookshelf |
 | Models | Which models did the writing |
-| Eras | What each month was about, and how this year compares with last |
-| Agent Age | Guess, then see what year you code like it is, from how much you hand off per prompt |
-| Coding place | A drawn scene of where your year felt like it happened |
+| Month by month | Your main project each month, and how this year compares with last |
+| The hand-off | How many tool calls each prompt set off, what they were, and whether you let go more over the year |
 | Small print | Interruptions, compactions, subagents, pull requests, web searches |
 | Words | Your most-typed words |
 | Your year as a book | A title and a chapter for each month |
-| Personality | An archetype and club from your hours and tool mix |
+| Working style | An archetype from your hours and tool mix, on a radar against a typical mix |
 | Compare with a friend | Swap codes and see who wins each stat, fully offline |
-| Poster | A summary card with **Save image** (1080x1920 PNG) |
+| Receipt | Your year itemized on a printed slip, with a barcode of your weeks and **Save image** (1080x1920 PNG) |
 
 ## Sound
 
@@ -113,8 +112,8 @@ python3 skills/claude-wrapped/scripts/wrapped.py --json stats.json --no-open
 python3 skills/claude-wrapped/scripts/wrapped.py --from-json stats.json --extras extras.json
 ```
 
-`extras.json` can set `bookTitle`, `bookSubtitle`, `chapters`, `relationshipLine`, `placeName`,
-`placeLine`, `personaLine`, `firstPromptNote`, `agentAgeNote` and `closingLine`. For example:
+`extras.json` can set `bookTitle`, `bookSubtitle`, `chapters`, `relationshipLine`, `personaLine`,
+`firstPromptNote`, `handoffNote` and `closingLine`. For example:
 
 ```json
 { "bookTitle": "The Long Refactor", "chapters": [{ "month": "2026-03", "title": "Spring cleaning" }] }

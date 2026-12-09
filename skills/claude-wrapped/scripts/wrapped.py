@@ -366,7 +366,7 @@ def persona(st: dict) -> dict:
 
 
 def stories(st: dict) -> dict:
-    """Relationship status, place, club and a fallback book. Claude can rewrite the copy (--extras)."""
+    """Relationship status and a fallback book. Claude can rewrite the copy (--extras)."""
     span = max(1, st["spanDays"])
     show_rate = st["activeDays"] / span
     interrupt_rate = st["interrupts"] / max(1, st["prompts"])
@@ -386,23 +386,7 @@ def stories(st: dict) -> dict:
     else:
         rel = ("Going steady", f"{st['activeDays']} days together and a {st['longestStreak']}-day streak. Solid.")
 
-    places = {
-        "build": ("A workshop with the lights still on", "workshop"),
-        "read": ("A library reading room after closing", "library"),
-        "shell": ("A server room humming in the dark", "servers"),
-        "delegate": ("An air traffic control tower", "tower"),
-        "research": ("An archive with every drawer pulled open", "archive"),
-        "connect": ("A switchboard where every line is lit", "switchboard"),
-        "explore": ("An observatory on a clear night", "observatory"),
-    }
-    style = st["persona"]["style"]
-    place, scene = places.get(style, places["build"])
     late = st["lateShare"] >= 0.3
-    place_line = ("Quiet, a little cluttered, and busiest " + ("long after midnight." if late else "when everyone else is out."))
-
-    clubs = {"build": "Builders", "read": "Detectives", "shell": "Operators", "delegate": "Conductors",
-             "research": "Scholars", "connect": "Integrators", "explore": "Explorers"}
-
     top = cards[0]["name"] if cards else "the Project"
     if late:
         title = f"{st['prompts']:,} Prompts After Midnight"
@@ -420,8 +404,6 @@ def stories(st: dict) -> dict:
             chapters.append({"month": e["month"], "title": name, "genre": e["genre"]})
     return {
         "relationship": {"status": rel[0], "line": rel[1]},
-        "place": {"name": place, "scene": scene, "line": place_line},
-        "club": clubs.get(style, "Builders"),
         "book": {"title": title, "subtitle": f"A {genre} story in {len(chapters)} chapters", "chapters": chapters},
     }
 
@@ -847,34 +829,27 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
             "genre": gc.most_common(1)[0][0] if gc else None,
         })
 
-    # agent age: how much work you hand Claude per prompt, placed on a timeline of eras
+    # the hand-off: how many tool calls each prompt set off, and how that moved over the period
     detail_prompts = [p for p in prompts if p[1] in sess_calls]
 
-    def agent_year(ps) -> dict | None:
+    sess_np = collections.Counter(p[1] for p in detail_prompts)
+
+    def calls_per_prompt(ps) -> float | None:
+        # each session's calls are shared out over its prompts, so a session that spans both halves isn't counted twice
         if len(ps) < 20:
             return None
-        sids = {p[1] for p in ps}
-        calls = sum(sess_calls[s_] for s_ in sids)
-        cpp = calls / len(ps)
-        steps = [(1, 2021), (3, 2022), (6, 2023), (12, 2024), (22, 2025), (40, 2026), (70, 2027)]
-        year = 2028
-        for lim, y in steps:
-            if cpp < lim:
-                year = y
-                break
-        return {"year": year, "callsPerPrompt": round(cpp, 1)}
+        return round(sum(sess_calls[p[1]] / sess_np[p[1]] for p in ps) / len(ps), 1)
 
-    eras_names = {2021: "the autocomplete era", 2022: "the chat-window era", 2023: "the copy-paste era",
-                  2024: "the first-agents era", 2025: "the agent era", 2026: "the fleet era",
-                  2027: "next year, apparently", 2028: "the distant future"}
-    age = agent_year(detail_prompts)
-    if age:
-        age["era"] = eras_names[age["year"]]
-        age["avgPromptWords"] = round(sum(len(p[3].split()) for p in detail_prompts) / len(detail_prompts), 1)
+    handoff = None
+    cpp = calls_per_prompt(detail_prompts)
+    if cpp:
+        handoff = {"callsPerPrompt": cpp,
+                   "avgPromptWords": round(sum(len(p[3].split()) for p in detail_prompts) / len(detail_prompts), 1)}
         half = sorted(detail_prompts)[len(detail_prompts) // 2][0]
-        a1, a2 = agent_year([p for p in detail_prompts if p[0] < half]), agent_year([p for p in detail_prompts if p[0] >= half])
+        a1 = calls_per_prompt([p for p in detail_prompts if p[0] < half])
+        a2 = calls_per_prompt([p for p in detail_prompts if p[0] >= half])
         if a1 and a2:
-            age["firstHalf"], age["secondHalf"] = a1["year"], a2["year"]
+            handoff["firstHalf"], handoff["secondHalf"] = a1, a2
 
     # first prompt of the period
     first_prompt = None
@@ -912,7 +887,7 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
         "titledSessions": sum(1 for sid in sessions if sid in TI),
         "genres": genres,
         "eras": eras,
-        "agentAge": age,
+        "handoff": handoff,
         "readingList": [{"name": f"Site {chr(65 + i)}" if redact else k, "count": v}
                         for i, (k, v) in enumerate(fetch_ct.most_common(6))],
         "fetches": sum(fetch_ct.values()),
@@ -997,8 +972,8 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
     return st
 
 
-WRITER_KEYS = {"bookTitle", "bookSubtitle", "chapters", "relationshipLine", "placeName", "placeLine",
-               "personaLine", "firstPromptNote", "agentAgeNote", "closingLine"}
+WRITER_KEYS = {"bookTitle", "bookSubtitle", "chapters", "relationshipLine", "personaLine",
+               "firstPromptNote", "handoffNote", "closingLine"}
 
 
 def apply_extras(stats: dict, extras: dict) -> dict:
@@ -1010,11 +985,10 @@ def apply_extras(stats: dict, extras: dict) -> dict:
             if names.get(c["month"]):
                 c["title"] = names[c["month"]]
     for key, (obj, field) in {"bookTitle": ("book", "title"), "bookSubtitle": ("book", "subtitle"),
-                              "relationshipLine": ("relationship", "line"), "placeName": ("place", "name"),
-                              "placeLine": ("place", "line"), "personaLine": ("persona", "line")}.items():
+                              "relationshipLine": ("relationship", "line"), "personaLine": ("persona", "line")}.items():
         if isinstance(w.get(key), str) and w[key].strip() and isinstance(stats.get(obj), dict):
             stats[obj][field] = w[key].strip()[:200]
-    stats["writer"] = {k: str(w[k])[:240] for k in ("firstPromptNote", "agentAgeNote", "closingLine")
+    stats["writer"] = {k: str(w[k])[:240] for k in ("firstPromptNote", "handoffNote", "closingLine")
                        if isinstance(w.get(k), str) and w[k].strip()}
     return stats
 

@@ -109,7 +109,7 @@ body {
 .rows { display: flex; flex-direction: column; gap: 3.4cqw; }
 .row { display: grid; grid-template-columns: 8cqw 1fr auto; align-items: baseline; gap: 2cqw; }
 .row .rk { font-family: var(--mono); font-size: 3.6cqw; opacity: .6; }
-.row .nm { font-weight: 750; font-size: 6cqw; line-height: 1.25; padding-bottom: .06em; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .nm { font-weight: 750; font-size: 6cqw; line-height: 1.25; padding-bottom: .22em; margin-bottom: -.16em; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .vl { font-family: var(--mono); font-size: 3.4cqw; opacity: .75; }
 .bar { grid-column: 2 / 4; height: 1.1cqw; border-radius: 1cqw; background: currentColor; opacity: .16; position: relative; margin-top: -1.4cqw; }
 .bar > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: currentColor; opacity: 1; }
@@ -129,6 +129,8 @@ body {
 @keyframes sx { to { transform: none; } }
 .dot { display: inline-block; width: 2.6cqw; height: 2.6cqw; border-radius: 50%; margin-right: 2cqw; vertical-align: .2cqw; }
 
+.legend { display: flex; flex-wrap: wrap; gap: 2cqw 4.4cqw; font-family: var(--mono); font-size: 2.6cqw; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.legend i { display: inline-block; width: 2.2cqw; height: 2.2cqw; border-radius: 50%; margin-right: 1.4cqw; vertical-align: -.25cqw; }
 .traits { display: flex; flex-wrap: wrap; gap: 2.4cqw 5cqw; font-family: var(--mono); font-size: 3.4cqw; letter-spacing: .06em; text-transform: uppercase; }
 .traits span::before { content: "\2726  "; }
 
@@ -240,7 +242,7 @@ body {
 .tc-top .rar { color: var(--rc); }
 .tc-art { margin-top: 3cqw; height: 26cqw; border-radius: 2.5cqw; background: radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--rc) 28%, transparent), transparent 70%), #1c1a23; display: flex; align-items: flex-end; padding: 2.5cqw; color: var(--rc); }
 .tc-art .spark { width: 100%; height: 70%; }
-.tc-name { margin-top: 3cqw; font-weight: 850; font-size: 7.4cqw; line-height: 1.2; padding-bottom: .04em; letter-spacing: -.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-name { margin-top: 3cqw; font-weight: 850; font-size: 7.4cqw; line-height: 1.15; padding: .04em .04em .26em 0; margin-bottom: -.2em; letter-spacing: -.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-hours { font-weight: 900; font-size: 13cqw; letter-spacing: -.05em; line-height: 1; margin-top: 1.4cqw; color: var(--rc); }
 .tc-hours small { font-size: 4cqw; font-weight: 700; color: var(--paper); opacity: .7; letter-spacing: 0; }
 .tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8cqw 4cqw; margin-top: 3.4cqw; }
@@ -272,7 +274,7 @@ body {
 .era .mono { font-size: 3cqw; opacity: .7; }
 .era-bar { height: 2.2cqw; background: rgba(12,11,16,.13); border-radius: 1cqw; overflow: hidden; }
 .era-bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
-.era-nm { font-weight: 750; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.era-nm { font-weight: 750; line-height: 1.35; padding-bottom: .16em; margin-bottom: -.16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .era-nm em { font-style: normal; font-weight: 500; opacity: .6; margin-left: 2cqw; font-size: 3.1cqw; }
 
 .quote { font-weight: 760; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
@@ -290,7 +292,7 @@ body {
 .toc { display: grid; gap: 1.3cqw; }
 .toc-row { display: grid; grid-template-columns: 6cqw 1fr auto; gap: 3cqw; font-size: 3.4cqw; align-items: baseline; }
 .toc-row .mono { font-size: 2.7cqw; opacity: .65; }
-.toc-t { font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-t { font-weight: 700; line-height: 1.35; padding-bottom: .16em; margin-bottom: -.16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ui { pointer-events: auto; display: flex; flex-direction: column; gap: 1.4cqw; }
 .ui-row { display: flex; gap: 2cqw; }
@@ -746,7 +748,7 @@ const PZ = W.persona || { title: "The Builder", line: "", traits: [] };
 add({
   id: "persona", bg: C.coral, fg: C.ink, amb: C.coral, dur: 9000,
   html: () => `
-    <div class="kicker fade">${W.club ? `Your club: the ${esc(W.club)}` : "Your Claude personality"}</div>
+    <div class="kicker fade">How you work with Claude</div>
     <div class="gap-s"></div>
     <div class="h1" style="font-size:${fitSize(PZ.title, 12, 16)}cqw">${PZ.title.split(" ").reduce((a, w) => { const l = a[a.length - 1]; if (l && (l + " " + w).length <= 13) a[a.length - 1] = l + " " + w; else a.push(w); return a; }, []).map((ln, i) => L(esc(ln), 150 + i * 120)).join("")}</div>
     <div class="grow"></div>
@@ -794,81 +796,88 @@ add({
 });
 
 function drawPoster(ctx, w, h, t, onScreen) {
-  const u = w / 100, ap = k => clamp((t - k * .12) / .6, 0, 1);
-  const A = (k, fn) => { const a = easeOut(ap(k)); if (!a) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 3 * u); fn(); ctx.restore(); };
-  ctx.fillStyle = C.ink; ctx.fillRect(0, 0, w, h);
-  const x0 = 7 * u, x1 = w - 7 * u;
-  let y = onScreen ? 13 * u : 10 * u;
+  const u = w / 100, INK = C.ink;
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, w, h);
   ctx.textBaseline = "alphabetic";
-  if (!onScreen) A(0, () => {
-    ctx.font = `600 ${2.8 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.6)";
-    ctx.fillText("CLAUDE WRAPPED", x0, y); ctx.textAlign = "right"; ctx.fillStyle = C.lime; ctx.fillText(W.label.toUpperCase(), x1, y); ctx.textAlign = "start";
-  });
-  y += 11 * u;
-  const fs = 9.5 * u; ctx.font = `850 ${fs}px ${DISPLAY}`;
+  const px0 = 9 * u, px1 = w - 9 * u, x0 = px0 + 6 * u, x1 = px1 - 6 * u, cx = w / 2;
+  const mono = (sz, wt) => { ctx.font = `${wt || 500} ${sz * u}px ${MONO}`; };
+  const tfs = 8.4 * u; ctx.font = `850 ${tfs}px ${DISPLAY}`;
   const lines = []; let cur = "";
   for (const wd of PZ.title.split(" ")) { const tr = cur ? cur + " " + wd : wd; if (ctx.measureText(tr).width > x1 - x0 && cur) { lines.push(cur); cur = wd; } else cur = tr; }
   lines.push(cur);
-  A(1, () => { ctx.font = `850 ${fs}px ${DISPLAY}`; ctx.fillStyle = C.coral; lines.forEach((l, i) => ctx.fillText(l, x0, y + i * fs * .95)); });
-  y += (lines.length - 1) * fs * .95;
-  y += 7 * u;
-  // heat strip
-  A(2, () => {
-    const n = days.length, cols = Math.ceil(n / 7) || 1, cw = (x1 - x0) / cols, ch = Math.min(cw, 1.8 * u);
-    days.forEach(([iso, [p]], i) => {
-      const c = Math.floor(i / 7), r = i % 7, k = Math.sqrt(p / maxDay);
-      ctx.fillStyle = p === 0 ? "rgba(246,241,231,.06)" : k > .72 ? C.lime : `rgba(255,106,61,${.25 + k * .85})`;
-      ctx.fillRect(x0 + c * cw + cw * .1, y + r * ch + ch * .1, cw * .8, ch * .8);
-    });
-  });
-  y += 7 * 1.8 * u + 9 * u;
-  const col = (k, title, items, x, isLilac) => A(k, () => {
-    ctx.font = `600 ${2.5 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(title, x, y);
-    items.slice(0, 5).forEach((it, i) => {
-      const yy = y + 6.4 * u + i * 5.6 * u;
-      ctx.font = `600 ${2.6 * u}px ${MONO}`; ctx.fillStyle = i === 0 ? C.lime : "rgba(246,241,231,.45)"; ctx.fillText(String(i + 1), x, yy);
-      ctx.font = `${i === 0 ? 800 : 650} ${4 * u}px ${DISPLAY}`; ctx.fillStyle = i === 0 ? C.paper : "rgba(246,241,231,.85)";
-      let s = it; while (ctx.measureText(s).width > 36 * u && s.length > 3) s = s.slice(0, -2);
-      if (s !== it) s = s.slice(0, -1) + "…";
-      ctx.fillText(s, x + 4.5 * u, yy);
-    });
-  });
-  col(3, "TOP PROJECTS", (W.topProjects || []).map(p => p.name), x0);
-  col(4, "TOP TOOLS", tools.map(t => t.name), w * .53);
-  y += 6.4 * u + 5 * 5.6 * u + 6 * u;
-  const stats = [[compact(W.prompts), "prompts"], [int(W.activeHours) + "h", "together"], [compact(W.outputTokens), "tokens written"], [compact(W.linesWritten), "lines of code"]];
-  stats.forEach(([v, l], i) => A(5 + i * .5, () => {
-    const x = i % 2 ? w * .53 : x0, yy = y + Math.floor(i / 2) * 18 * u;
-    ctx.font = `900 ${10.5 * u}px ${DISPLAY}`; ctx.fillStyle = i === 2 ? C.lilac : C.paper; ctx.fillText(v, x, yy + 9 * u);
-    ctx.font = `600 ${2.5 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(l.toUpperCase(), x, yy + 14.6 * u);
-  }));
-  if (!onScreen || h / w > 1.95) {
-    y += 2 * 18 * u + 4 * u;
-    const extra = [
-      W.agentAge ? ["AGENT AGE", String(W.agentAge.year)] : ["PEAK HOUR", hourLabel(W.peakHour)],
-      W.relationship ? ["STATUS", W.relationship.status] : ["TOP LANGUAGE", (W.languages || [])[0]?.name || "—"],
-      ["LONGEST STREAK", plural(W.longestStreak, "day")],
-      (W.words || []).length ? ["MOST-TYPED WORD", "“" + W.words[0].w + "”"] : ["TOP MODEL", (W.models || [])[0]?.name || "—"],
-    ];
-    A(7.5, () => {
-    ctx.strokeStyle = "rgba(246,241,231,.1)"; ctx.lineWidth = Math.max(1, u * .15);
-    ctx.beginPath(); ctx.moveTo(x0, y - 2 * u); ctx.lineTo(x1, y - 2 * u); ctx.stroke();
-    extra.forEach(([l, v], i) => {
-      const x = i % 2 ? w * .53 : x0, yy = y + 4 * u + Math.floor(i / 2) * 12 * u;
-      ctx.font = `600 ${2.4 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(l, x, yy);
-      ctx.font = `750 ${5 * u}px ${DISPLAY}`; ctx.fillStyle = i === 3 ? C.lime : C.paper; ctx.fillText(v, x, yy + 6 * u);
-    });
-    });
-  }
+  const items = [["Prompts sent", int(W.prompts)], ["Hours together", int(W.activeHours)], ["Moves by Claude", compact(W.toolCalls)]];
+  if (W.handoff) items.push(["Moves per prompt", String(W.handoff.callsPerPrompt)]);
+  items.push(["Tokens written", compact(W.outputTokens)], ["Lines of code", compact(W.linesWritten)], ["Longest streak", plural(W.longestStreak, "day")], ["Peak hour", hourLabel(W.peakHour)]);
+  let tops = (W.topProjects || []).slice(0, 3);
+  const weeks = []; days.forEach(([, [p]], i) => { weeks[i / 7 | 0] = (weeks[i / 7 | 0] || 0) + p; });
+  const wmax = Math.max(1, ...weeks);
+
+  const rule = y => { ctx.save(); ctx.strokeStyle = "rgba(12,11,16,.3)"; ctx.setLineDash([1.1 * u, .8 * u]); ctx.lineWidth = Math.max(1, .22 * u);
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.restore(); };
+  const leader = (y, label, val) => {
+    mono(2.6); ctx.fillStyle = "rgba(12,11,16,.68)"; ctx.textAlign = "start"; const L_ = label.toUpperCase(); ctx.fillText(L_, x0, y);
+    const lw = ctx.measureText(L_).width;
+    mono(3.1, 700); let v = String(val); while (ctx.measureText(v).width > x1 - x0 - lw - 5 * u && v.length > 4) v = v.slice(0, -2) + "…";
+    ctx.fillStyle = INK; ctx.textAlign = "end"; ctx.fillText(v, x1, y); const vw = ctx.measureText(v).width; ctx.textAlign = "start";
+    ctx.save(); ctx.strokeStyle = "rgba(12,11,16,.3)"; ctx.setLineDash([.25 * u, .9 * u]); ctx.lineCap = "round"; ctx.lineWidth = Math.max(1, .3 * u);
+    ctx.beginPath(); ctx.moveTo(x0 + lw + 1.6 * u, y - .4 * u); ctx.lineTo(x1 - vw - 1.6 * u, y - .4 * u); ctx.stroke(); ctx.restore();
+  };
+  // lays the slip out from y0; with draw off it only measures
+  const slip = (y0, draw) => {
+    let y = y0 + 7.5 * u;
+    if (draw) { mono(3.4, 700); ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.fillText("CLAUDE CODE", cx, y); }
+    y += 4.8 * u;
+    if (draw) { mono(2.4); ctx.fillStyle = "rgba(12,11,16,.55)"; ctx.fillText(isYear ? `${W.label} · YEAR IN REVIEW` : W.label.toUpperCase(), cx, y); }
+    y += 4 * u;
+    if (draw) { mono(2.2); ctx.fillText(`${day(W.rangeStart)} – ${day(W.rangeEnd)} · ${W.projectCount} PROJECTS`.toUpperCase(), cx, y); ctx.textAlign = "start"; }
+    y += 4.4 * u; if (draw) rule(y);
+    y += 9 * u;
+    if (draw) { ctx.font = `850 ${tfs}px ${DISPLAY}`; ctx.fillStyle = INK; lines.forEach((l, i) => ctx.fillText(l, x0, y + i * tfs * .92)); }
+    y += (lines.length - 1) * tfs * .92;
+    if (REL) { y += 5.4 * u; if (draw) { mono(2.5, 600); ctx.fillStyle = C.coral; ctx.fillText(`STATUS: ${REL.status}`.toUpperCase(), x0, y); } }
+    y += 4.6 * u; if (draw) rule(y);
+    y += 6.2 * u;
+    items.forEach((it, i) => { if (draw) leader(y + i * 5 * u, it[0], it[1]); });
+    y += (items.length - 1) * 5 * u + 4.2 * u; if (draw) rule(y);
+    if (tops.length) {
+      y += 5.8 * u;
+      if (draw) { mono(2.3, 600); ctx.fillStyle = "rgba(12,11,16,.5)"; ctx.fillText("TOP PROJECTS", x0, y); ctx.textAlign = "end"; ctx.fillText("HOURS", x1, y); ctx.textAlign = "start"; }
+      tops.forEach((pj, i) => { if (draw) leader(y + (i + 1) * 4.9 * u, sideName(pj.name), int(pj.hours)); });
+      y += tops.length * 4.9 * u + 4.2 * u; if (draw) rule(y);
+    }
+    y += 4 * u;
+    if (draw) { const st = (x1 - x0) / Math.max(1, weeks.length); ctx.fillStyle = INK;
+      weeks.forEach((v, i) => { if (v) ctx.fillRect(x0 + i * st, y, Math.max(.8, st * (.18 + .72 * Math.sqrt(v / wmax))), 10 * u); }); }
+    y += 10 * u + 4.6 * u;
+    if (draw) { mono(2.1); ctx.fillStyle = "rgba(12,11,16,.55)"; ctx.textAlign = "center"; ctx.fillText(`ONE BAR PER WEEK · ${W.activeDays} ACTIVE DAYS`, cx, y); ctx.textAlign = "start"; }
+    return y + 5 * u;
+  };
+  const room = h - (onScreen ? 27 * u : 12 * u);
+  let RH = slip(0, false);
+  if (RH > room - 8 * u && tops.length) { tops = []; RH = slip(0, false); }
+  const y0 = onScreen ? Math.max(14 * u, (room - RH) / 2 + 6 * u) : (h - RH) / 2 - 2 * u, yb = y0 + RH;
+  const pr = REDUCED || !onScreen ? 1 : easeOut(clamp((t - .15) / 1.9, 0, 1));
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, y0, w, h - y0); ctx.clip();
+  ctx.translate(0, -(1 - pr) * RH);
+  const tw = 2.6 * u, nT = Math.round((px1 - px0) / tw), stp = (px1 - px0) / nT;
+  ctx.beginPath(); ctx.moveTo(px0, y0); ctx.lineTo(px1, y0); ctx.lineTo(px1, yb);
+  for (let i = nT; i > 0; i--) { ctx.lineTo(px0 + (i - .5) * stp, yb + 1.5 * u); ctx.lineTo(px0 + (i - 1) * stp, yb); }
+  ctx.closePath();
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5 * u; ctx.shadowOffsetY = 1.5 * u; ctx.fillStyle = C.paper; ctx.fill(); ctx.restore();
+  slip(y0, true);
+  ctx.restore();
+  // the slot it prints out of
+  ctx.fillStyle = "#24212b"; ctx.beginPath(); ctx.roundRect(px0 - 2.5 * u, y0 - 1.2 * u, px1 - px0 + 5 * u, 1.8 * u, .9 * u); ctx.fill();
   if (!onScreen) {
-    ctx.font = `500 ${2.2 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.35)";
-    ctx.fillText(`Made locally from Claude Code history · ${day(W.rangeStart)} – ${day(W.rangeEnd)}`, x0, h - 6 * u);
+    mono(2.2); ctx.fillStyle = "rgba(246,241,231,.35)"; ctx.textAlign = "center";
+    ctx.fillText("Made locally from Claude Code history", cx, h - 5 * u); ctx.textAlign = "start";
   }
 }
 
 /* ================= V2 stories ================= */
 const CARDS = W.projectCards || [], SESS = W.topSessions || [], GEN = W.genres || [];
-const AGE = W.agentAge, REL = W.relationship, PLACE = W.place, BOOK = W.book, WR = W.writer || {};
+const REL = W.relationship, BOOK = W.book, WR = W.writer || {};
 const MONTHS = (W.receipts && W.receipts.months) || [];
 const mShort = k => new Date(k + "-01T00:00:00").toLocaleDateString("en-US", { month: "short" });
 const trunc = (s, n) => (s = String(s || "")).length > n ? s.slice(0, n - 1) + "…" : s;
@@ -951,12 +960,12 @@ if (REL) add({
   }
 });
 
-/* work genres, with a stream of hours per month */
+/* kinds of work, with a stream of hours per month */
 if (GEN.length) add({
   id: "genres", bg: C.lime, fg: C.ink, amb: C.lime,
-  receipt: () => ({ title: "Work genres, hours per month", rows: GEN.map(g => ({ name: g.name, total: int(g.hours) + " h", months: ((W.receipts || {}).genres || {})[g.name] })) }),
+  receipt: () => ({ title: "Kinds of work, hours per month", rows: GEN.map(g => ({ name: g.name, total: int(g.hours) + " h", months: ((W.receipts || {}).genres || {})[g.name] })) }),
   html: () => `
-    <div class="kicker fade">Your top genre</div>
+    <div class="kicker fade">What you used Claude for</div>
     <div class="gap-s"></div>
     <div class="h1" style="font-size:${fitSize(GEN[0].name, 15, 9)}cqw">${L(esc(GEN[0].name), 120)}</div>
     <div class="gap-s"></div>
@@ -1023,7 +1032,7 @@ if (CARDS.length) {
         <div class="tcard ${i < 2 ? "holo" : ""}" data-pos="${i ? "back" + Math.min(3, i) : "front"}" style="--rc:${RC[c.rarity] || C.paper}">
           <div class="tc-top"><span>#${i + 1} of ${CARDS.length}</span><span class="rar">${c.rarity}</span></div>
           <div class="tc-art">${spark(c.months)}</div>
-          <div class="tc-name">${esc(sideName(c.name))}</div>
+          <div class="tc-name" style="font-size:${clamp(98 / Math.max(1, sideName(c.name).length), 4.6, 7.4).toFixed(2)}cqw">${esc(sideName(c.name))}</div>
           <div class="tc-hours">${int(c.hours)}<small> hours</small></div>
           <div class="tc-grid">
             <div><span>Prompts</span>${int(c.prompts)}</div><div><span>Sessions</span>${int(c.sessions)}</div>
@@ -1120,7 +1129,7 @@ if (W.linesWritten > 0) {
     add({
       id: "eras", bg: C.lilac, fg: C.ink, amb: C.lilac, dur: 9000,
       html: () => `
-        <div class="kicker fade">Your eras</div>
+        <div class="kicker fade">Month by month</div>
         <div class="gap-s"></div>
         <div class="h2">${L(`From ${esc(sideName(ERA[0].project || "&mdash;"))}`, 100)}${L(`to ${esc(sideName(ERA[ERA.length - 1].project || "&mdash;"))}.`, 220)}</div>
         ${W.prevYear ? F(`In ${W.prevYear.year} you sent ${int(W.prevYear.prompts)} prompts. This year, ${int(W.prompts)}: ${(W.prompts / Math.max(1, W.prevYear.prompts)).toFixed(1)}&times; as many.`, 500, "small") : ""}
@@ -1131,124 +1140,67 @@ if (W.linesWritten > 0) {
   }
 }
 
-/* agent age, with a guess first */
-if (AGE) {
-  const Y = AGE.year, base = clamp(Y - 2, 2021, 2025), yrs = [base, base + 1, base + 2, base + 3];
+/* the hand-off: how much one prompt set in motion */
+const HO = W.handoff;
+if (HO && HO.callsPerPrompt >= 1) {
+  const CAT = { shell: ["running commands", C.lime], build: ["writing code", C.coral], read: ["reading files", C.paper], research: ["searching the web", C.lilac],
+    explore: ["searching your code", "rgba(246,241,231,.45)"], delegate: ["briefing subagents", "rgba(215,255,60,.5)"], connect: ["calling MCP tools", "rgba(185,166,255,.55)"] };
+  const mix = Object.entries(W.toolMix || {}).filter(([k, v]) => CAT[k] && v > 0).sort((a, b) => b[1] - a[1]);
+  const mtot = mix.reduce((a, [, v]) => a + v, 0) || 1, HN = Math.round(HO.callsPerPrompt);
+  const doing = mix.slice(0, 2).map(([k]) => CAT[k][0]);
+  const f1 = HO.firstHalf, f2 = HO.secondHalf, trend = f1 && f2 && Math.abs(f2 - f1) >= 2
+    ? (f2 > f1 ? `You let go more as the year went on: <b>${f1}</b> moves per prompt in the first half, <b>${f2}</b> in the second.` : `You kept a closer hand later on: <b>${f1}</b> moves per prompt in the first half, <b>${f2}</b> in the second.`) : "";
   add({
-    id: "agentage", amb: C.lime, dur: 0, revealDur: 9500,
-    ask: { kicker: "Agent Age", q: "Going by how you work with Claude, what year do you code like it is?", options: yrs.map(String), correct: yrs.indexOf(Y),
-      feedback: (i, ok) => ok ? "Exactly right." : `You said ${yrs[i]}. ${yrs[i] < Y ? "You&rsquo;re further ahead than you think." : "Not quite that far ahead."}` },
+    id: "handoff", amb: C.lime, dur: 10000,
     html: () => `
-      <div class="kicker fade">Agent Age</div>
-      <div class="feedback fade small" style="--d:150ms"></div>
-      <div class="gap-m"></div>
-      <div class="h2">${L("You code like it&rsquo;s", 100)}</div>
-      <div class="giant c-lime glow-lime" style="font-size:34cqw">${L(String(Y), 250)}</div>
-      ${F(`Welcome to ${esc(AGE.era)}.`, 600, "body")}
-      <div class="grow"></div>
-      ${F(`Claude made <b>${AGE.callsPerPrompt}</b> tool calls for every prompt you sent, and your prompts averaged <b>${AGE.avgPromptWords} words</b>.${AGE.firstHalf && AGE.firstHalf !== AGE.secondHalf ? ` You went from ${AGE.firstHalf} to ${AGE.secondHalf} over the year.` : ""}`, 1500, "body")}
-      ${WR.agentAgeNote ? `<div class="gap-s"></div>` + F(esc(WR.agentAgeNote), 1800, "small") : ""}
+      <div class="kicker fade">The hand-off</div>
       <div class="gap-s"></div>
-      ${F("More work handed off per prompt reads as later on the timeline.", 2100, "fine")}`,
-    scene(ctx, w, h, t) {
-      const y0 = h * .55, x0 = w * .075, x1 = w * .925, years = [2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028];
-      const X = y => x0 + (y - 2021) / 7 * (x1 - x0);
-      ctx.strokeStyle = "rgba(246,241,231,.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
-      ctx.font = `500 ${w * .024}px ${MONO}`; ctx.textAlign = "center"; ctx.fillStyle = "rgba(246,241,231,.4)";
-      years.forEach(y => { ctx.fillRect(X(y) - .5, y0 - w * .012, 1, w * .024); ctx.fillText("'" + String(y).slice(2), X(y), y0 + w * .05); });
-      const g = REDUCED ? 1 : easeOut((t - .6) / 2), xm = X(2021) + (X(Y) - X(2021)) * g;
-      const grad = ctx.createLinearGradient(x0, 0, xm, 0); grad.addColorStop(0, "rgba(215,255,60,0)"); grad.addColorStop(1, "rgba(215,255,60,.9)");
-      ctx.strokeStyle = grad; ctx.lineWidth = w * .008; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xm, y0); ctx.stroke();
-      ctx.fillStyle = C.lime; ctx.beginPath(); ctx.arc(xm, y0, w * .022, 0, 7); ctx.fill();
-      ctx.textAlign = "start";
+      <div class="h2" style="font-size:6.4cqw">${L("Each prompt turned into", 100)}</div>
+      <div class="giant c-lime glow-lime" style="font-size:${HN >= 100 ? 22 : 26}cqw">${L(int(HN), 220)}</div>
+      <div class="h2" style="font-size:6.4cqw">${L("moves by Claude.", 340)}</div>
+      <div class="grow"></div>
+      ${F(`Your prompts averaged <b>${HO.avgPromptWords} words</b>. Claude did the rest${doing.length ? `, mostly ${doing.join(" and ")}` : ""}.`, 1600, "body")}
+      ${trend ? `<div class="gap-s"></div>` + F(trend, 1800, "small") : ""}
+      ${WR.handoffNote ? `<div class="gap-s"></div>` + F(esc(WR.handoffNote), 1900, "fine") : ""}
+      <div class="gap-s"></div>
+      ${F(`<div class="legend">${mix.slice(0, 4).map(([k, v]) => `<span><i style="background:${CAT[k][1]}"></i>${CAT[k][0].split(" ")[0]} ${pct(v / mtot)}</span>`).join("")}</div>`, 2200)}`,
+    init(s, w, h) {
+      const r = rng(21), n = clamp(HN, 3, 90), cats = [];
+      mix.forEach(([k, v]) => { for (let i = 0, c = Math.round(v / mtot * n); i < c; i++) cats.push(k); });
+      while (cats.length < n) cats.push(mix.length ? mix[0][0] : "shell");
+      cats.length = n;
+      s.ox = w * .12; s.oy = h * .495;
+      const xa = w * .34, xb = w * .9;
+      s.d = cats.map(k => {
+        const x = xa + r() * (xb - xa), spread = h * .062 * (.35 + .65 * (x - xa) / (xb - xa));
+        return { x, y: s.oy + (r() * 2 - 1) * spread, c: CAT[k][1], ph: r() };
+      }).sort((a, b) => a.x - b.x);
+    },
+    scene(ctx, w, h, t, s) {
+      const T = REDUCED ? 9 : t, n = s.d.length;
+      const at = (d, q) => { const cx = (s.ox + d.x) / 2, cy = s.oy + (d.y - s.oy) * .1, a = 1 - q;
+        return [a * a * s.ox + 2 * a * q * cx + q * q * d.x, a * a * s.oy + 2 * a * q * cy + q * q * d.y]; };
+      s.d.forEach((d, i) => {
+        const p = easeOut(clamp((T - .9 - i * (1.8 / n)) / .8, 0, 1)); if (!p) return;
+        ctx.globalAlpha = .16 * p; ctx.strokeStyle = d.c; ctx.lineWidth = Math.max(1, w * .002);
+        ctx.beginPath(); ctx.moveTo(s.ox, s.oy); ctx.quadraticCurveTo((s.ox + d.x) / 2, s.oy + (d.y - s.oy) * .1, d.x, d.y); ctx.stroke();
+        const [x, y] = at(d, p);
+        ctx.globalAlpha = 1; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(x, y, w * .011, 0, 7); ctx.fill();
+        if (p >= 1 && !REDUCED) {
+          const q = (T * .32 + d.ph) % 1, [qx, qy] = at(d, q);
+          ctx.globalAlpha = .75 * (1 - q); ctx.beginPath(); ctx.arc(qx, qy, w * .005, 0, 7); ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+      const ring = REDUCED ? 0 : (T % 1.6) / 1.6;
+      ctx.strokeStyle = C.lime; ctx.globalAlpha = 1 - ring; ctx.lineWidth = Math.max(1, w * .003);
+      ctx.beginPath(); ctx.arc(s.ox, s.oy, w * (.024 + ring * .05), 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = C.lime; ctx.beginPath(); ctx.arc(s.ox, s.oy, w * .022, 0, 7); ctx.fill();
+      ctx.font = `500 ${w * .024}px ${MONO}`; ctx.textAlign = "center"; ctx.fillStyle = "rgba(246,241,231,.5)";
+      ctx.fillText("1 PROMPT", s.ox + w * .02, s.oy - w * .055); ctx.textAlign = "start";
     }
   });
 }
-
-/* your coding place, drawn */
-const PLACES = {
-  archive(ctx, w, h, t, s) {
-    const cols = 5, rows = 6, x0 = w * .1, y0 = h * .14, gw = w * .8, gh = h * .4, cw = gw / cols, ch = gh / rows;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const k = (r * 7 + c * 13) % 10, open = k < 3 ? (REDUCED ? .6 : .35 + .35 * Math.sin(t * .6 + k + c)) : 0;
-      const x = x0 + c * cw, y = y0 + r * ch, d = open * ch * .7;
-      ctx.strokeStyle = "rgba(246,241,231,.16)"; ctx.lineWidth = 1; ctx.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
-      ctx.fillStyle = "rgba(246,241,231,.25)"; ctx.fillRect(x + cw / 2 - cw * .08, y + ch / 2 - 1, cw * .16, 2);
-      if (d > 0) {
-        ctx.fillStyle = "rgba(185,166,255,.16)"; ctx.fillRect(x + 3 + d * .4, y + 3 + d, cw - 6, ch - 6);
-        ctx.strokeStyle = "rgba(185,166,255,.7)"; ctx.strokeRect(x + 3 + d * .4, y + 3 + d, cw - 6, ch - 6);
-        for (let p = 0; p < 4; p++) { ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillRect(x + 8 + d * .4 + p * cw * .2, y + d - ch * .12, cw * .14, ch * .2); }
-      }
-    }
-    const g = ctx.createRadialGradient(w * .5, h * .05, 0, w * .5, h * .05, h * .45); g.addColorStop(0, "rgba(255,214,150,.18)"); g.addColorStop(1, "rgba(255,214,150,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * .6);
-  },
-  library(ctx, w, h, t, s) {
-    const r = rng(4), shelves = 4;
-    for (let k = 0; k < shelves; k++) {
-      const y = h * (.2 + k * .1); let x = w * .08;
-      ctx.fillStyle = "rgba(246,241,231,.3)"; ctx.fillRect(w * .06, y, w * .88, 2);
-      while (x < w * .92) { const bw = w * (.018 + r() * .025), bh = h * (.05 + r() * .035), pull = (k === 1 && x > w * .5 && x < w * .55) ? (REDUCED ? 6 : 6 + 4 * Math.sin(t)) : 0;
-        ctx.fillStyle = `rgba(246,241,231,${.12 + r() * .35})`; ctx.fillRect(x, y - bh - pull, bw - 2, bh); x += bw; }
-    }
-    const g = ctx.createRadialGradient(w * .5, h * .12, 0, w * .5, h * .12, h * .4); g.addColorStop(0, "rgba(255,214,150,.22)"); g.addColorStop(1, "rgba(255,214,150,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * .6);
-  },
-  servers(ctx, w, h, t, s) {
-    for (let rk = 0; rk < 4; rk++) {
-      const x = w * (.1 + rk * .21), y0 = h * .12, rw = w * .17;
-      ctx.strokeStyle = "rgba(246,241,231,.18)"; ctx.strokeRect(x, y0, rw, h * .44);
-      for (let u = 0; u < 22; u++) { const y = y0 + 6 + u * h * .0195; ctx.fillStyle = "rgba(246,241,231,.06)"; ctx.fillRect(x + 4, y, rw - 8, h * .014);
-        for (let l = 0; l < 3; l++) { const on = Math.sin((REDUCED ? 1 : t) * (2 + l + u % 3) + rk * 7 + u * 3 + l) > .35; if (on) { ctx.fillStyle = (u + l + rk) % 5 ? C.lime : C.coral; ctx.fillRect(x + rw - 10 - l * 6, y + 3, 3, 3); } } }
-    }
-  },
-  workshop(ctx, w, h, t, s) {
-    s.p = s.p || []; const ox = w * .55, oy = h * .42;
-    if (!REDUCED) for (let k = 0; k < 4; k++) s.p.push({ x: ox, y: oy, vx: (Math.random() - .3) * w * .5, vy: -Math.random() * h * .35, l: 1 });
-    ctx.globalCompositeOperation = "lighter";
-    s.p = s.p.filter(p => (p.l -= .02) > 0);
-    s.p.forEach(p => { p.vy += h * .015; p.x += p.vx * .016; p.y += p.vy * .016; if (p.y > h * .48) { p.y = h * .48; p.vy *= -.3; } ctx.fillStyle = `rgba(255,${120 + p.l * 100},61,${p.l})`; ctx.fillRect(p.x, p.y, 2, 2); });
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "rgba(246,241,231,.25)"; ctx.fillRect(w * .1, h * .48, w * .8, 3);
-    const g = ctx.createRadialGradient(w * .5, h * .1, 0, w * .5, h * .1, h * .45); g.addColorStop(0, "rgba(255,214,150,.2)"); g.addColorStop(1, "rgba(255,214,150,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * .6);
-  },
-  tower(ctx, w, h, t, s) {
-    const cx = w * .5, cy = h * .33, R = w * .36, a = (REDUCED ? 1 : t * 1.1) % (Math.PI * 2);
-    ctx.strokeStyle = "rgba(215,255,60,.15)"; for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.arc(cx, cy, R * k / 4, 0, 7); ctx.stroke(); }
-    for (let k = 0; k < 40; k++) { const g = (a - k * .02); ctx.strokeStyle = `rgba(215,255,60,${.5 * (1 - k / 40)})`; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(g) * R, cy + Math.sin(g) * R); ctx.stroke(); }
-    const r = rng(8); for (let k = 0; k < 14; k++) { const ba = r() * Math.PI * 2, br = R * (.2 + r() * .8), age = ((a - ba) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      ctx.fillStyle = `rgba(215,255,60,${Math.max(0, 1 - age / 3)})`; ctx.beginPath(); ctx.arc(cx + Math.cos(ba) * br, cy + Math.sin(ba) * br, 3, 0, 7); ctx.fill(); }
-  },
-  switchboard(ctx, w, h, t, s) {
-    const cols = 7, rows = 6, x0 = w * .12, y0 = h * .14, dx = w * .76 / (cols - 1), dy = h * .36 / (rows - 1), r = rng(12);
-    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { ctx.strokeStyle = "rgba(246,241,231,.3)"; ctx.beginPath(); ctx.arc(x0 + j * dx, y0 + i * dy, w * .012, 0, 7); ctx.stroke(); }
-    const cs = [C.coral, C.lilac, C.lime];
-    for (let k = 0; k < 9; k++) { const a = [r() * cols | 0, r() * rows | 0], b = [r() * cols | 0, r() * rows | 0]; const ax = x0 + a[0] * dx, ay = y0 + a[1] * dy, bx = x0 + b[0] * dx, by = y0 + b[1] * dy;
-      ctx.strokeStyle = cs[k % 3]; ctx.globalAlpha = .75; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + bx) / 2, Math.max(ay, by) + h * .08, bx, by); ctx.stroke();
-      const u = ((REDUCED ? .5 : t * .4) + k * .13) % 1, qx = (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * (ax + bx) / 2 + u * u * bx, qy = (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * (Math.max(ay, by) + h * .08) + u * u * by;
-      ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(qx, qy, 2.5, 0, 7); ctx.fill(); }
-    ctx.lineWidth = 1;
-  },
-  observatory(ctx, w, h, t, s) {
-    const r = rng(3), cx = w * .5, cy = h * .5, rot = REDUCED ? 0 : t * .02;
-    for (let k = 0; k < 260; k++) { const a = r() * Math.PI * 2 + rot, d = r() * w * .9, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d; if (y > h * .5) continue;
-      ctx.fillStyle = `rgba(246,241,231,${(.2 + .6 * r()) * (.6 + .4 * Math.sin(t * 2 + k))})`; ctx.fillRect(x, y, 1.6, 1.6); }
-    ctx.fillStyle = "#1a1820"; ctx.beginPath(); ctx.arc(cx, h * .56, w * .3, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = C.ink; ctx.fillRect(cx - w * .03, h * .56 - w * .3, w * .06, w * .3);
-    ctx.strokeStyle = "rgba(185,166,255,.6)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, h * .5); ctx.lineTo(cx + w * .1, h * .34); ctx.stroke(); ctx.lineWidth = 1;
-  },
-};
-if (PLACE) add({
-  id: "place", amb: C.lilac, dur: 8500,
-  html: () => `
-    <div class="kicker fade">Your coding place</div>
-    <div class="grow"></div>
-    <div class="h1" style="font-size:${fitSize(PLACE.name, 11, 30)}cqw">${wrapWords(PLACE.name, 16).map((l, i) => L(esc(l), 300 + i * 110)).join("")}</div>
-    <div class="gap-s"></div>
-    ${F(esc(PLACE.line), 1300, "body")}
-    <div class="gap-m"></div>`,
-  scene(ctx, w, h, t, s) { (PLACES[PLACE.scene] || PLACES.archive)(ctx, w, h, t, s); }
-});
 
 /* your year as a book */
 if (BOOK) add({
@@ -1294,7 +1246,7 @@ add({
     <div id="pvs"></div>`
 });
 const partyCard = name => ({ v: 1, n: (name || "You").slice(0, 24), y: W.label, p: W.prompts, h: Math.round(W.activeHours), d: W.activeDays, s: W.longestStreak,
-  t: W.outputTokens, l: W.linesWritten, c: W.toolCalls, pz: (W.persona || {}).title, rs: REL && REL.status, ag: AGE && AGE.year, ph: W.peakHour, tt: tools[0] && tools[0].name });
+  t: W.outputTokens, l: W.linesWritten, c: W.toolCalls, pz: (W.persona || {}).title, rs: REL && REL.status, a: HO && HO.callsPerPrompt, ph: W.peakHour, tt: tools[0] && tools[0].name });
 const encCode = o => "CW1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const decCode = s => JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^CW1\./, "").replace(/-/g, "+").replace(/_/g, "/")))));
 function setupParty() {
@@ -1309,7 +1261,7 @@ function setupParty() {
   };
   $("#pgo").onclick = () => {
     let f; try { f = decCode(code.value); } catch { msg.textContent = "That code didn't read. Ask your friend to copy it again."; return; }
-    const me = partyCard(nm.value || "You"), rows = [["Prompts", "p", int], ["Hours", "h", int], ["Active days", "d", int], ["Longest streak", "s", int], ["Tokens written", "t", compact], ["Lines of code", "l", compact], ["Tool calls", "c", compact], ["Agent Age", "ag", String]];
+    const me = partyCard(nm.value || "You"), rows = [["Prompts", "p", int], ["Hours", "h", int], ["Active days", "d", int], ["Longest streak", "s", int], ["Tokens written", "t", compact], ["Lines of code", "l", compact], ["Tool calls", "c", compact], ["Actions per prompt", "a", v => (Math.round(v * 10) / 10).toString()]];
     out.innerHTML = `<div class="vs"><span class="hd"></span><span class="hd">${esc(me.n)}</span><span class="hd">${esc(f.n || "Friend")}</span>
       ${rows.map(([lab, k, fm]) => { const a = +me[k] || 0, b = +f[k] || 0; return `<span>${lab}</span><span class="v ${a > b ? "win" : ""}">${a ? fm(a) : "&ndash;"}</span><span class="v ${b > a ? "win" : ""}">${b ? fm(b) : "&ndash;"}</span>`; }).join("")}</div>
       <div class="gap-s"></div><div class="small">${esc(me.n)}: ${esc(me.pz || "")}${me.rs ? `, ${esc(me.rs).toLowerCase()}` : ""}.<br>${esc(f.n || "Friend")}: ${esc(f.pz || "")}${f.rs ? `, ${esc(String(f.rs)).toLowerCase()}` : ""}.</div>`;
@@ -1356,7 +1308,7 @@ function openReceipt(r) {
 function closeReceipt() { $("#receipt").hidden = true; rOpen = false; paused = false; stage.classList.remove("is-paused"); }
 
 const ORDER = ["intro", "first", "prompts", "calendar", "clock", "relationship", "genres", "sessions", "cards", "crate", "tools", "toolkit",
-  "tokens", "reading", "models", "eras", "agentage", "place", "facts", "words", "book", "persona", "party", "summary"];
+  "tokens", "reading", "models", "eras", "handoff", "facts", "words", "book", "persona", "party", "summary"];
 SLIDES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 /* ---------- soundtrack: generated live with Web Audio, nothing is downloaded ---------- */
@@ -1516,8 +1468,8 @@ const Sound = (() => {
 })();
 
 /* how much music each slide gets: 0 pad, 1 arpeggio, 2 beat, 3 everything; quizzes tick quietly */
-const MUSIC_LEVEL = { intro: 0, first: 1, relationship: 1, reading: 1, place: 1, words: 1, book: 1, party: 1,
-  prompts: 3, sessions: 3, cards: 3, tokens: 3, agentage: 3, persona: 3, summary: 3 };
+const MUSIC_LEVEL = { intro: 0, first: 1, relationship: 1, reading: 1, words: 1, book: 1, party: 1,
+  prompts: 3, sessions: 3, cards: 3, tokens: 3, handoff: 3, persona: 3, summary: 3 };
 SLIDES.forEach(s => { s.music = MUSIC_LEVEL[s.id] ?? 2; });
 
 /* ---------- player ---------- */
@@ -1675,13 +1627,11 @@ function demoV2(start, today, r) {
     topSessions: [["Rewrite the auth flow", 7.5], ["Hunt the flaky test", 6.1], ["Dashboard redesign", 5.4], ["Migrate to the new queue", 4.2], ["Release checklist", 3.3]].map(([title, hours], i) => ({ title, hours, project: projects[i % 3], prompts: 40 - i * 6, calls: 1200 - i * 150, date: months[0] + "-1" + i, days: 2 })),
     genres: genres.map((name, i) => ({ name, share: [.31, .22, .18, .15, .14][i], hours: [99, 70, 57, 48, 44][i] })),
     eras: months.map((m, i) => ({ month: m, prompts: 120 + Math.round(r() * 300), hours: 20, project: projects[i % 4], genre: genres[i % 5] })),
-    agentAge: { year: 2026, era: "the fleet era", callsPerPrompt: 27.4, avgPromptWords: 31, firstHalf: 2025, secondHalf: 2026 },
+    handoff: { callsPerPrompt: 27.4, avgPromptWords: 31, firstHalf: 21.8, secondHalf: 33.1 },
     readingList: [["github.com", 210], ["developer.mozilla.org", 160], ["docs.python.org", 95], ["stackoverflow.com", 60], ["en.wikipedia.org", 41]].map(([name, count]) => ({ name, count })),
     fetches: 566, mcp: [{ name: "browser", count: 900 }, { name: "github", count: 420 }], slash: [{ name: "compact", count: 40 }, { name: "model", count: 22 }], agents: [{ name: "Explore", count: 90 }],
     receipts: { months, tools: { Bash: series(2000), Read: series(1200), Edit: series(900), Grep: series(500), Write: series(300) }, languages: { TypeScript: series(9000), Python: series(5000), CSS: series(1400), Markdown: series(1200), Rust: series(900), JSON: series(400) }, genres: Object.fromEntries(genres.map(g => [g, series(14)])) },
     relationship: { status: "Going steady", line: "211 days together and a 19-day streak. Solid." },
-    place: { name: "A server room humming in the dark", scene: "servers", line: "Quiet, a little cluttered, and busiest long after midnight." },
-    club: "Operators",
     book: { title: "The 19-Day Streak", subtitle: "A building story in 12 chapters", chapters: months.map((m, i) => ({ month: m, title: projects[i % 4], genre: genres[i % 5] })) },
   };
 }

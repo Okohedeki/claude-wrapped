@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, eras, an Agent Age, a relationship status, the year as a book, tap-in receipts, a compare-with-a-friend code, a generated soundtrack and a shareable poster. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
+description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, a month-by-month timeline, how much work each prompt handed off, a relationship status, the year as a book, tap-in receipts, a compare-with-a-friend code, a generated soundtrack and a shareable receipt image. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
 ---
 
 # Claude Wrapped
@@ -43,10 +43,9 @@ these keys (all optional; anything left out keeps the built-in wording):
 | `bookSubtitle` | One short line under the title | `book.subtitle` |
 | `chapters` | `[{"month": "2026-03", "title": "..."}]`, one 2 to 5 word title per month | `eras`, `book.chapters` |
 | `relationshipLine` | One sentence about the status | `relationship` |
-| `placeName`, `placeLine` | A place this year felt like, and one sentence | `place`, `persona`, `peakHour` |
-| `personaLine` | One sentence for the personality slide | `persona` |
+| `personaLine` | One sentence for the working-style slide | `persona` |
 | `firstPromptNote` | A sentence about the first prompt, looking back | `firstPrompt` |
-| `agentAgeNote` | A sentence about the Agent Age result | `agentAge` |
+| `handoffNote` | A sentence about how much each prompt handed off | `handoff` |
 | `closingLine` | A short send-off before the friend-compare slide | the whole year |
 
 Keep it warm and specific, under about 20 words a line, and grounded in the numbers. Tease, never
@@ -71,9 +70,9 @@ no flags does all three steps with the built-in wording.
    to advance, hold or press Space to pause. Some slides ask a question first (1 to 4 on the
    keyboard). Music starts with the first tap; the sound icon next to the year or the M key mutes
    it. Slides with a **Receipt** button show a month-by-month breakdown. The last slide has
-   **Save image** for a 1080x1920 poster.
+   **Save image** for a 1080x1920 receipt.
 2. Give a short, fun recap: total prompts, longest streak, peak hour, top project and session,
-   Agent Age, relationship status and the personality.
+   moves per prompt, relationship status and the working style.
 3. If the page says tool and token detail starts later than the period (Claude Code deletes old
    transcripts after `cleanupPeriodDays`, 30 days by default), explain why and suggest raising
    `cleanupPeriodDays` in `~/.claude/settings.json` so next year's Wrapped is complete. Only change
@@ -91,9 +90,9 @@ no flags does all three steps with the built-in wording.
 
 Prompts are counted from the user's own turns (tool results, system notes and slash-command output
 are excluded). Tokens come from each reply's usage, counted once per message. "Hours together" adds
-up the gaps between events in a session, capping idle gaps at 15 minutes. Work genres come from
-prompt keywords and the tools each session used. Agent Age compares tool calls per prompt against
-a rough timeline of how agentic coding has grown; it's a playful measure, not a benchmark.
+up the gaps between events in a session, capping idle gaps at 15 minutes. Kinds of work come from
+prompt keywords and the tools each session used. The hand-off divides tool calls by prompts; a
+session that spans both halves of the period has its calls shared out over its prompts.
 
 ## Troubleshooting
 
