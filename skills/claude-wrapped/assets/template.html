@@ -72,11 +72,12 @@ body {
 .slide canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .content {
   position: absolute; inset: 0;
-  padding: 15cqw 7.5cqw 9cqw;
+  padding: 18cqw 7.5cqw 10cqw;
   display: flex; flex-direction: column;
   pointer-events: none;
 }
 .content > .grow { flex: 1; }
+.slide.has-rcpt .content { padding-bottom: 17cqw; }  /* keep text clear of the Receipt button */
 
 /* type */
 .kicker { font-family: var(--mono); font-size: 3.1cqw; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
@@ -84,15 +85,15 @@ body {
 .h2 { font-weight: 800; font-size: 8.6cqw; line-height: .98; letter-spacing: -.035em; }
 .giant { font-weight: 900; font-size: 24cqw; line-height: .86; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
 .big { font-weight: 850; font-size: 16cqw; line-height: .9; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.body { font-size: 4.5cqw; line-height: 1.32; font-weight: 500; letter-spacing: -.01em; }
-.small { font-size: 3.6cqw; line-height: 1.35; opacity: .8; }
+.body { font-size: 4.5cqw; line-height: 1.4; font-weight: 500; letter-spacing: -.01em; }
+.small { font-size: 3.6cqw; line-height: 1.5; opacity: .8; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.fine { font-family: var(--mono); font-size: 2.6cqw; opacity: .55; letter-spacing: .02em; line-height: 1.4; }
+.fine { font-family: var(--mono); font-size: 2.6cqw; opacity: .55; letter-spacing: .02em; line-height: 1.55; }
 .c-coral { color: var(--coral); } .c-lime { color: var(--lime); } .c-lilac { color: var(--lilac); }
 .glow-lilac { text-shadow: 0 0 6cqw rgba(185,166,255,.55); }
 .glow-lime { text-shadow: 0 0 6cqw rgba(215,255,60,.4); }
 .outline { -webkit-text-stroke: .45cqw var(--fg); color: transparent !important; }
-.gap-s { height: 2.5cqw; } .gap-m { height: 5cqw; } .gap-l { height: 9cqw; }
+.gap-s { height: 3.2cqw; } .gap-m { height: 6cqw; } .gap-l { height: 10cqw; }
 
 /* line reveal */
 .ln { display: block; overflow: hidden; padding: .04em 0 .14em; margin: -.04em 0 -.14em; }
@@ -175,7 +176,7 @@ body {
 
 
 /* ---------- V2: quiz, receipts, cards, crate, book, party ---------- */
-.ask { position: absolute; inset: 0; padding: 15cqw 7.5cqw 11cqw; display: flex; flex-direction: column; z-index: 3; }
+.ask { position: absolute; inset: 0; padding: 18cqw 7.5cqw 11cqw; display: flex; flex-direction: column; z-index: 3; }
 .slide:not(.asking) .ask { display: none; }
 .slide.asking .content, .slide.asking canvas.bg, .slide.asking .rcpt { visibility: hidden; }
 .ask > * { opacity: 0; animation: fadeup 700ms var(--ease-out) both; }
@@ -193,7 +194,7 @@ body {
 .opt:focus-visible, .rcpt:focus-visible, .ui button:focus-visible, .ui input:focus-visible { outline: .6cqw solid var(--fg); outline-offset: .6cqw; }
 .opt .mono { font-size: 3.2cqw; opacity: .55; }
 .feedback:empty { display: none; }
-.feedback { font-family: var(--mono); margin-top: 1.5cqw; }
+.feedback { font-family: var(--mono); margin-top: 2.4cqw; }
 
 .rcpt {
   position: absolute; right: 5cqw; bottom: 4cqw; z-index: 6; cursor: pointer;
@@ -215,7 +216,7 @@ body {
 @keyframes print { from { transform: translateY(-100%); } to { transform: none; } }
 #receipt .paper b { font-weight: 800; }
 
-.deck { position: relative; height: 104cqw; margin-top: 5cqw; }
+.deck { position: relative; height: 100cqw; margin-top: 7cqw; }
 .tcard {
   position: absolute; left: 50%; top: 0; width: 66cqw; height: 96cqw; margin-left: -33cqw;
   border-radius: 4cqw; background: #141219; color: var(--paper); padding: 4.5cqw;
@@ -237,10 +238,10 @@ body {
 .tc-name { margin-top: 3.4cqw; font-weight: 850; font-size: 7.4cqw; line-height: .95; letter-spacing: -.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-hours { font-weight: 900; font-size: 13cqw; letter-spacing: -.05em; line-height: 1; margin-top: 1.4cqw; color: var(--rc); }
 .tc-hours small { font-size: 4cqw; font-weight: 700; color: var(--paper); opacity: .7; letter-spacing: 0; }
-.tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2cqw 4cqw; margin-top: 3cqw; }
+.tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8cqw 4cqw; margin-top: 3.4cqw; }
 .tc-grid div { display: flex; flex-direction: column; font-weight: 750; font-size: 4.4cqw; }
-.tc-grid span { font-family: var(--mono); font-size: 2.3cqw; font-weight: 500; opacity: .55; letter-spacing: .08em; text-transform: uppercase; }
-.tc-foot { margin-top: auto; font-family: var(--mono); font-size: 2.5cqw; opacity: .7; line-height: 1.5; }
+.tc-grid span { margin-bottom: .6cqw; font-family: var(--mono); font-size: 2.3cqw; font-weight: 500; opacity: .55; letter-spacing: .08em; text-transform: uppercase; }
+.tc-foot { margin-top: auto; padding-top: 2.4cqw; font-family: var(--mono); font-size: 2.5cqw; opacity: .7; line-height: 1.7; }
 
 .crate { position: relative; height: 74cqw; margin: auto 0 9cqw; }
 .rec { position: absolute; left: 2cqw; bottom: 0; width: 54cqw; height: 54cqw; transition: transform 800ms var(--ease-out), opacity 600ms; }
@@ -257,11 +258,11 @@ body {
 @keyframes spin { from { rotate: 0deg; } to { rotate: 360deg; } }
 
 .kit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8cqw 6cqw; }
-.kit-row { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font-weight: 700; font-size: 4.2cqw; margin-top: 2.2cqw; }
+.kit-row { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font-weight: 700; font-size: 4.2cqw; margin-top: 2.8cqw; }
 .kit-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .kit-row .mono { font-size: 3cqw; opacity: .6; font-weight: 500; }
 
-.eras { display: flex; flex-direction: column; gap: 1.5cqw; }
+.eras { display: flex; flex-direction: column; gap: 2cqw; }
 .era { display: grid; grid-template-columns: 8cqw 20cqw 1fr; align-items: center; gap: 3cqw; font-size: 3.7cqw; }
 .era .mono { font-size: 3cqw; opacity: .7; }
 .era-bar { height: 2.2cqw; background: rgba(12,11,16,.13); border-radius: 1cqw; overflow: hidden; }
@@ -281,7 +282,7 @@ body {
 .book .bs { font-size: 3.1cqw; margin-top: 2.6cqw; opacity: .75; line-height: 1.3; }
 .book .by { font-family: var(--mono); font-size: 2.5cqw; opacity: .55; }
 .book .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 5cqw; transform-origin: left; transform: rotateY(90deg); background: #1b1921; }
-.toc { display: grid; gap: .9cqw; }
+.toc { display: grid; gap: 1.3cqw; }
 .toc-row { display: grid; grid-template-columns: 6cqw 1fr auto; gap: 3cqw; font-size: 3.4cqw; align-items: baseline; }
 .toc-row .mono { font-size: 2.7cqw; opacity: .65; }
 .toc-t { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -294,7 +295,7 @@ body {
 .ui button:active { transform: scale(.97); }
 #pmsg { min-height: 3cqw; margin-top: 1cqw; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .compared .pintro { display: none; }
-.vs { display: grid; grid-template-columns: 1fr auto auto; gap: 1.6cqw 4cqw; align-items: baseline; font-size: 3.8cqw; }
+.vs { display: grid; grid-template-columns: 1fr auto auto; gap: 2cqw 4cqw; align-items: baseline; font-size: 3.8cqw; }
 .vs .hd { font-family: var(--mono); font-size: 2.6cqw; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 .vs .v { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; opacity: .6; }
 .vs .v.win { opacity: 1; font-weight: 800; }
@@ -597,6 +598,7 @@ if (tools.length) {
       <div class="kicker fade">Your most-used tool</div>
       <div class="gap-s"></div>
       <div class="big c-lime glow-lime" style="font-size:${fitSize(t0.name, 22, 7)}cqw">${L(esc(t0.name), 120)}</div>
+      <div class="gap-s"></div>
       ${F(`<span class="mono">${int(t0.count)} calls &middot; ${pct(t0.count / Math.max(1, W.toolCalls))} of everything Claude did</span>`, 500, "small")}
       <div class="grow"></div>
       <div class="rows">
@@ -700,21 +702,23 @@ if ((W.words || []).length >= 5) {
       <div class="kicker fade">In your own words</div>
       <div class="gap-s"></div>
       <div class="h2">${L("Your most-typed word", 100)}</div>
+      <div class="gap-s"></div>
       <div class="big c-lime glow-lime" style="font-size:${fitSize(Wd[0].w, 22, 7)}cqw">${L("&ldquo;" + esc(Wd[0].w) + "&rdquo;", 250)}</div>
+      <div class="gap-s"></div>
       ${F(`<span class="mono">${int(Wd[0].n)} times, out of ${compact(W.totalWords)} words you typed</span>`, 600, "small")}`,
     init(s, w, h) {
       const cv = document.createElement("canvas").getContext("2d"), placed = [], mx = Wd[1].n;
-      const cx = w * .5, cy = h * .68;
+      const cx = w * .5, cy = h * .73;
       s.items = [];
       Wd.slice(1).forEach((x, i) => {
-        const fs = w * (.03 + .06 * Math.sqrt(x.n / mx));
+        const fs = w * (.028 + .052 * Math.sqrt(x.n / mx));
         cv.font = `750 ${fs}px ${DISPLAY}`;
         const tw = cv.measureText(x.w).width, th = fs * .95;
         for (let k = 0; k < 900; k++) {
           const a = k * .35, rr = k * w * .0016;
           const px = cx + Math.cos(a) * rr * 1.35 - tw / 2, py = cy + Math.sin(a) * rr * .8 - th / 2;
-          if (px < w * .05 || px + tw > w * .95 || py < h * .47 || py + th > h * .94) continue;
-          if (placed.every(b => px > b.x + b.w + 6 || px + tw + 6 < b.x || py > b.y + b.h || py + th < b.y)) {
+          if (px < w * .05 || px + tw > w * .95 || py < h * .53 || py + th > h * .94) continue;
+          if (placed.every(b => px > b.x + b.w + 7 || px + tw + 7 < b.x || py > b.y + b.h + 2 || py + th + 2 < b.y)) {
             placed.push({ x: px, y: py, w: tw, h: th }); s.items.push({ w: x.w, fs, x: px, y: py + th * .8, i, a: .35 + .6 * Math.sqrt(x.n / mx) });
             break;
           }
@@ -788,7 +792,7 @@ function drawPoster(ctx, w, h, t, onScreen) {
   const A = (k, fn) => { const a = easeOut(ap(k)); if (!a) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 3 * u); fn(); ctx.restore(); };
   ctx.fillStyle = C.ink; ctx.fillRect(0, 0, w, h);
   const x0 = 7 * u, x1 = w - 7 * u;
-  let y = onScreen ? 9 * u : 10 * u;
+  let y = onScreen ? 13 * u : 10 * u;
   ctx.textBaseline = "alphabetic";
   if (!onScreen) A(0, () => {
     ctx.font = `600 ${2.8 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.6)";
@@ -828,12 +832,12 @@ function drawPoster(ctx, w, h, t, onScreen) {
   y += 6.4 * u + 5 * 5.6 * u + 6 * u;
   const stats = [[compact(W.prompts), "prompts"], [int(W.activeHours) + "h", "together"], [compact(W.outputTokens), "tokens written"], [compact(W.linesWritten), "lines of code"]];
   stats.forEach(([v, l], i) => A(5 + i * .5, () => {
-    const x = i % 2 ? w * .53 : x0, yy = y + Math.floor(i / 2) * 17 * u;
+    const x = i % 2 ? w * .53 : x0, yy = y + Math.floor(i / 2) * 18 * u;
     ctx.font = `900 ${10.5 * u}px ${DISPLAY}`; ctx.fillStyle = i === 2 ? C.lilac : C.paper; ctx.fillText(v, x, yy + 9 * u);
-    ctx.font = `600 ${2.5 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(l.toUpperCase(), x, yy + 13.5 * u);
+    ctx.font = `600 ${2.5 * u}px ${MONO}`; ctx.fillStyle = "rgba(246,241,231,.55)"; ctx.fillText(l.toUpperCase(), x, yy + 14.6 * u);
   }));
   if (!onScreen || h / w > 1.95) {
-    y += 2 * 17 * u + 4 * u;
+    y += 2 * 18 * u + 4 * u;
     const extra = [
       W.agentAge ? ["AGENT AGE", String(W.agentAge.year)] : ["PEAK HOUR", hourLabel(W.peakHour)],
       W.relationship ? ["STATUS", W.relationship.status] : ["TOP LANGUAGE", (W.languages || [])[0]?.name || "—"],
@@ -1518,6 +1522,7 @@ const els = SLIDES.map((s, i) => {
   el.setAttribute("aria-roledescription", "slide"); el.setAttribute("aria-label", `${i + 1} of ${SLIDES.length}`);
   el.innerHTML = `<canvas class="bg" aria-hidden="true"></canvas><div class="content">${s.html()}</div>${s.ask ? askHTML(s.ask) : ""}${s.receipt ? `<button type="button" class="rcpt">Receipt</button>` : ""}`;
   if (s.ask) { el.classList.add("asking"); el.querySelectorAll(".opt").forEach(b => b.onclick = e => { e.stopPropagation(); answer(s, +b.dataset.i); }); }
+  if (s.receipt) el.classList.add("has-rcpt");
   if (s.receipt) el.querySelector(".rcpt").onclick = e => { e.stopPropagation(); openReceipt(s.receipt()); };
   stage.insertBefore(el, $("#bars"));
   s.el = el; s.cv = el.querySelector("canvas"); s.ctx = s.cv.getContext("2d"); s.state = {};

@@ -289,13 +289,10 @@ def project_name(cwd: str) -> str:
     if any(k in low for k in ("/temp/", "/tmp/", "scratch", "/appdata/", "/var/folders/")) or \
             low.endswith(("/temp", "/tmp")):
         return "Scratch sessions"
-    if low == home:
-        return "~ (home)"
     parts = [x for x in p.split("/") if x]
-    if not parts:
-        return "/"
-    if len(parts) == 1 and parts[0].endswith(":"):
-        return parts[0].upper() + " drive"
+    # a session started in the home folder or at a drive root isn't a project: count it as a side quest
+    if low == home or not parts or (len(parts) == 1 and parts[0].endswith(":")):
+        return "Scratch sessions"
     return parts[-1]
 
 
