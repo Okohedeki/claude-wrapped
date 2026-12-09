@@ -33,9 +33,8 @@ its chapter names and a few lines along the way.
 | The hand-off | How many tool calls each prompt set off, what they were, and whether you let go more over the year |
 | Small print | Interruptions, compactions, subagents, pull requests, web searches |
 | Words | Your most-typed words |
-| Your year as a book | A title and a chapter for each month |
+| Your year as a book | A title and a chapter for each month; tap a chapter to read what that month was about |
 | Working style | An archetype from your hours and tool mix, on a radar against a typical mix |
-| Compare with a friend | Swap codes and see who wins each stat, fully offline |
 | Receipt | Your year itemized on a printed slip, with a barcode of your weeks and **Save image** (1080x1920 PNG) |
 
 ## Sound
@@ -116,7 +115,8 @@ python3 skills/claude-wrapped/scripts/wrapped.py --from-json stats.json --extras
 `firstPromptNote`, `handoffNote` and `closingLine`. For example:
 
 ```json
-{ "bookTitle": "The Long Refactor", "chapters": [{ "month": "2026-03", "title": "Spring cleaning" }] }
+{ "bookTitle": "The Long Refactor", "chapters": [{ "month": "2026-03", "title": "Spring cleaning",
+  "summary": "Old modules out, tests in, and a build that finally ran in under a minute." }] }
 ```
 
 ## Where the data comes from
@@ -139,8 +139,8 @@ tool and token details start. To keep a full year for next time, raise the setti
 Nothing is uploaded. The generated page embeds your stats, including project folder names, session
 titles, your first prompt, the sites Claude read and your most-typed words, so check it before
 sharing, or generate it with `--redact`. Tool names, including MCP server and skill names, are kept
-in redacted pages. Friend-compare codes carry only headline numbers, your personality and your
-relationship status, never project names or prompts.
+in redacted pages. The stats file written with `--json` also holds a few prompt openers per month
+for writing chapter summaries; they are never copied into the page.
 
 ## Customizing
 

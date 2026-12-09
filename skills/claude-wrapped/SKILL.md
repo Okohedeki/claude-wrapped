@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, a month-by-month timeline, how much work each prompt handed off, a relationship status, the year as a book, tap-in receipts, a compare-with-a-friend code, a generated soundtrack and a shareable receipt image. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
+description: Generate a "Claude Wrapped" year-in-review from the user's local Claude Code history - an animated, story-style HTML page with guessing games, project trading cards, a language record crate, a month-by-month timeline, how much work each prompt handed off, a relationship status, the year as a book with chapters you can open, tap-in receipts, a generated soundtrack and a shareable receipt image. Use when the user asks for Claude Wrapped, a year in review, a recap or stats of their Claude Code usage, "how much did I use Claude", or a shareable summary card.
 ---
 
 # Claude Wrapped
@@ -41,12 +41,16 @@ these keys (all optional; anything left out keeps the built-in wording):
 |---|---|---|
 | `bookTitle` | The year as a book title, 2 to 6 words | the whole year |
 | `bookSubtitle` | One short line under the title | `book.subtitle` |
-| `chapters` | `[{"month": "2026-03", "title": "..."}]`, one 2 to 5 word title per month | `eras`, `book.chapters` |
+| `chapters` | `[{"month": "2026-03", "title": "...", "summary": "..."}]`: per month, a 2 to 5 word title and a one or two sentence summary of what the month was about | `eras` (projects, sessions, genres, busiest day, `samples`), `book.chapters` |
 | `relationshipLine` | One sentence about the status | `relationship` |
 | `personaLine` | One sentence for the working-style slide | `persona` |
 | `firstPromptNote` | A sentence about the first prompt, looking back | `firstPrompt` |
 | `handoffNote` | A sentence about how much each prompt handed off | `handoff` |
-| `closingLine` | A short send-off before the friend-compare slide | the whole year |
+| `closingLine` | A short send-off, printed at the foot of the summary receipt | the whole year |
+
+Each month in `eras` lists its top projects, longest sessions, busiest day and a few `samples`
+(the opening prompts of its longest sessions). Use them to say what the month was actually about in
+the chapter summaries (up to about 40 words each); the samples themselves never appear on the page.
 
 Keep it warm and specific, under about 20 words a line, and grounded in the numbers. Tease, never
 judge. Don't invent facts the stats don't show. With `--redact`, don't use project names, session
@@ -78,8 +82,7 @@ no flags does all three steps with the built-in wording.
    `cleanupPeriodDays` in `~/.claude/settings.json` so next year's Wrapped is complete. Only change
    the setting if the user asks.
 4. Before the user shares it publicly, offer the `--redact` version. Tool names, including MCP
-   server and skill names, still appear in redacted pages. The friend-compare code only ever holds
-   headline numbers, the personality and the relationship status.
+   server and skill names, still appear in redacted pages.
 
 ## What it reads
 

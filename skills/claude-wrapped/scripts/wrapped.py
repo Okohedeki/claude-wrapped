@@ -818,15 +818,41 @@ def build_stats(t0: float, t1: float, label: str, redact: bool, workers: int, qu
         m_ = month_of(min(s[2]))
         if m_ is not None:
             month_hours[m_] += sess_active[sid] / 3600
+    month_days = collections.defaultdict(collections.Counter)
+    for p in prompts:
+        m_ = month_of(p[0])
+        if m_ is not None:
+            month_days[m_][local(p[0]).date().isoformat()] += 1
+    month_sess = collections.defaultdict(list)
+    for sid in sess_active:
+        m_ = month_of(min(sessions[sid][2]))
+        if m_ is not None:
+            month_sess[m_].append(sid)
     eras = []
     for i, k in enumerate(month_keys):
         pc = collections.Counter({pj: proj_month[pj][i] for pj in proj_month if proj_month[pj][i]})
         gc = collections.Counter({g: genre_month[g][i] for g in genre_month if genre_month[g][i]})
+        tc = collections.Counter({t_: v[i] for t_, v in tool_month.items() if v[i]})
+        ms = sorted(month_sess[i], key=lambda x: -sess_active[x])
+        bd = month_days[i].most_common(1)
         eras.append({
             "month": k, "prompts": months.get(k, 0), "hours": round(month_hours[i], 1),
             "project": rn(pc.most_common(1)[0][0]) if pc else None,
             "model": month_model[i].most_common(1)[0][0] if month_model.get(i) else None,
             "genre": gc.most_common(1)[0][0] if gc else None,
+            "genres": [g for g, _ in gc.most_common(3)],
+            "projects": [{"name": rn(pj), "prompts": n_} for pj, n_ in pc.most_common(3)],
+            "sessions": [] if redact else [
+                {"title": TI.get(x, (None,))[0] or snippet((sess_first.get(x) or (0, 0, 0, ""))[3]) or "Untitled session",
+                 "hours": round(sess_active[x] / 3600, 1)} for x in ms[:3]],
+            "activeDays": len(month_days[i]),
+            "busiestDay": {"date": bd[0][0], "prompts": bd[0][1]} if bd else None,
+            "lines": sum(v[i] for v in lang_month.values()),
+            "topTool": tc.most_common(1)[0][0] if tc else None,
+            # prompt openers, so whoever writes the chapter summaries can see what the month was about;
+            # render() strips these before the page is written
+            "samples": [] if redact else [snippet(sess_first[x][3], 140) for x in ms[:8]
+                                          if x in sess_first and len(sess_first[x][3].split()) >= 3][:6],
         })
 
     # the hand-off: how many tool calls each prompt set off, and how that moved over the period
@@ -980,10 +1006,13 @@ def apply_extras(stats: dict, extras: dict) -> dict:
     """Merge copy Claude wrote from the stats (see SKILL.md). Unknown keys are ignored."""
     w = {k: v for k, v in (extras or {}).items() if k in WRITER_KEYS}
     if isinstance(w.get("chapters"), list):
-        names = {c.get("month"): str(c.get("title"))[:80] for c in w["chapters"] if isinstance(c, dict)}
+        given = {c.get("month"): c for c in w["chapters"] if isinstance(c, dict)}
         for c in (stats.get("book") or {}).get("chapters", []):
-            if names.get(c["month"]):
-                c["title"] = names[c["month"]]
+            g = given.get(c["month"]) or {}
+            if isinstance(g.get("title"), str) and g["title"].strip():
+                c["title"] = g["title"].strip()[:80]
+            if isinstance(g.get("summary"), str) and g["summary"].strip():
+                c["summary"] = g["summary"].strip()[:600]
     for key, (obj, field) in {"bookTitle": ("book", "title"), "bookSubtitle": ("book", "subtitle"),
                               "relationshipLine": ("relationship", "line"), "personaLine": ("persona", "line")}.items():
         if isinstance(w.get(key), str) and w[key].strip() and isinstance(stats.get(obj), dict):
@@ -1010,6 +1039,7 @@ def music_uri(path: Path) -> str:
 
 def render(stats: dict, out: Path, music: str | None = None) -> None:
     html = TEMPLATE.read_text(encoding="utf-8")
+    stats = dict(stats, eras=[{k: v for k, v in e.items() if k != "samples"} for e in stats.get("eras") or []])
     blob = json.dumps(stats, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__WRAPPED_DATA__*/null", blob)
     if music:
@@ -1064,6 +1094,9 @@ def main() -> None:
 
     if a.from_json:
         stats = json.loads(a.from_json.read_text(encoding="utf-8"))
+        if a.redact and not stats.get("redacted"):
+            sys.exit("These stats weren't redacted. Redaction happens while scanning: run with --redact --json first, "
+                     "then build from that file.")
         slug = re.sub(r"[^a-z0-9]+", "-", stats["label"].lower()).strip("-")
     else:
         stats = build_stats(t0, t1, label, a.redact, a.workers, a.quiet)

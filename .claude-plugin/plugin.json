@@ -1,7 +1,7 @@
 {
   "name": "claude-wrapped",
-  "version": "2.2.0",
-  "description": "Your year with Claude Code as an animated, story-style HTML page with trading cards, a hand-off meter, an itemized receipt and a friend compare, generated locally from your session history.",
+  "version": "2.3.0",
+  "description": "Your year with Claude Code as an animated, story-style HTML page with trading cards, a hand-off meter, a book of chapters you can open and an itemized receipt, generated locally from your session history.",
   "license": "MIT",
   "keywords": ["wrapped", "year-in-review", "stats", "usage", "visualization"]
 }

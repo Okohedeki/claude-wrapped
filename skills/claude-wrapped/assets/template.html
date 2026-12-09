@@ -180,7 +180,7 @@ body {
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 
-/* ---------- V2: quiz, receipts, cards, crate, book, party ---------- */
+/* ---------- V2: quiz, receipts, cards, crate, book ---------- */
 .ask { position: absolute; inset: 0; padding: 18cqw 7.5cqw 11cqw; display: flex; flex-direction: column; z-index: 3; }
 .slide:not(.asking) .ask { display: none; }
 .slide.asking .content, .slide.asking canvas.bg, .slide.asking .rcpt { visibility: hidden; }
@@ -198,7 +198,7 @@ body {
 }
 .opt:hover { background: color-mix(in srgb, var(--fg) 17%, transparent); }
 .opt:active { transform: scale(.98); }
-.opt:focus-visible, .rcpt:focus-visible, .ui button:focus-visible, .ui input:focus-visible { outline: .6cqw solid var(--fg); outline-offset: .6cqw; }
+.opt:focus-visible, .rcpt:focus-visible { outline: .6cqw solid var(--fg); outline-offset: .6cqw; }
 .opt .mono { font-size: 3.2cqw; opacity: .55; }
 .feedback:empty { display: none; }
 .feedback { font-family: var(--mono); margin-top: 2.4cqw; }
@@ -289,28 +289,48 @@ body {
 .book .bs { font-size: 3.1cqw; margin-top: 2.6cqw; opacity: .75; line-height: 1.3; }
 .book .by { font-family: var(--mono); font-size: 2.5cqw; opacity: .55; }
 .book .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 5cqw; transform-origin: left; transform: rotateY(90deg); background: #1b1921; }
-.toc { display: grid; gap: 1.3cqw; }
+.toc { display: grid; gap: .2cqw; }
+button.toc-row { appearance: none; border: 0; background: none; color: inherit; font: inherit; font-size: 3.4cqw; text-align: left; width: 100%; padding: .7cqw 0; cursor: pointer; pointer-events: auto; border-radius: 1cqw; }
+button.toc-row:hover .toc-t, button.toc-row:focus-visible .toc-t { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .22em; }
+button.toc-row:focus-visible { outline: .5cqw solid var(--fg); outline-offset: .6cqw; }
+#chapter { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(12,11,16,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#chapter[hidden] { display: none; }
+#chapter .page {
+  position: relative; width: 86%; max-height: 86%; overflow: hidden auto; scrollbar-width: none;
+  background: #f4efe4; color: #16141c; border-radius: 1.2cqw 3cqw 3cqw 1.2cqw; padding: 8cqw 6.5cqw 5cqw;
+  box-shadow: 0 3cqw 10cqw rgba(0,0,0,.45), inset 1.8cqw 0 0 rgba(12,11,16,.07);
+  animation: pageIn 480ms var(--ease-out) both; transform-origin: 0 50%;
+}
+@keyframes pageIn { from { transform: perspective(1200px) rotateY(-28deg) translateX(-3cqw); opacity: 0; } to { transform: none; opacity: 1; } }
+.ch-k { font: 600 2.5cqw/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #c9431c; }
+.ch-t { font-weight: 850; font-size: 8cqw; line-height: 1.08; letter-spacing: -.035em; margin-top: 2.4cqw; padding-bottom: .08em; overflow-wrap: anywhere; }
+.ch-p { margin: 4cqw 0 0; font-size: 3.9cqw; line-height: 1.5; }
+.ch-p b { font-weight: 800; }
+.ch-rule { border-top: .3cqw dashed rgba(12,11,16,.25); margin: 5.5cqw 0 4.5cqw; }
+.ch-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4cqw 3cqw; }
+.ch-stats div { display: flex; flex-direction: column; min-width: 0; font-weight: 800; font-size: 4.6cqw; line-height: 1.2; overflow-wrap: anywhere; }
+.ch-stats span { margin-bottom: 1cqw; font: 500 2.2cqw/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.ch-h { margin: 6cqw 0 1.6cqw; font: 600 2.3cqw/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
+.ch-li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3cqw; align-items: baseline; padding: 1.6cqw 0; border-bottom: .2cqw solid rgba(12,11,16,.09); font-size: 3.5cqw; }
+.ch-li b { font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: .18em; margin-bottom: -.18em; }
+.ch-li span { font: 500 2.6cqw/1 var(--mono); opacity: .6; white-space: nowrap; }
+.ch-note { margin: 4cqw 0 0; font: 500 2.3cqw/1.5 var(--mono); opacity: .5; }
+.ch-nav { position: sticky; bottom: -5cqw; display: flex; align-items: center; justify-content: space-between; margin: 5cqw -6.5cqw -5cqw; padding: 4cqw 6.5cqw 5cqw; background: linear-gradient(rgba(244,239,228,0), #f4efe4 30%); font: 500 2.5cqw/1 var(--mono); }
+#ch-n { opacity: .5; letter-spacing: .08em; }
+.ch-nav button, .ch-x { appearance: none; border: 0; cursor: pointer; background: #e6e0d4; color: inherit; font: 600 2.6cqw/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 2.6cqw 3.6cqw; border-radius: 99px; }
+.ch-nav button:hover:not([disabled]), .ch-x:hover { background: #d9d2c4; }
+.ch-nav button[disabled] { opacity: .3; cursor: default; }
+.ch-nav button:focus-visible, .ch-x:focus-visible { outline: .5cqw solid #16141c; outline-offset: .5cqw; }
+.ch-x { position: absolute; top: 3.4cqw; right: 3.4cqw; padding: 1.9cqw 2.7cqw; font-size: 3.4cqw; }
+
 .toc-row { display: grid; grid-template-columns: 6cqw 1fr auto; gap: 3cqw; font-size: 3.4cqw; align-items: baseline; }
 .toc-row .mono { font-size: 2.7cqw; opacity: .65; }
 .toc-t { font-weight: 700; line-height: 1.35; padding-bottom: .16em; margin-bottom: -.16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.ui { pointer-events: auto; display: flex; flex-direction: column; gap: 1.4cqw; }
-.ui-row { display: flex; gap: 2cqw; }
-.ui input { flex: 1; min-width: 0; font: 600 4cqw/1 var(--display); padding: 3.4cqw 4cqw; border-radius: 99px; border: 0; background: rgba(12,11,16,.1); color: var(--ink); }
-.ui input::placeholder { color: rgba(12,11,16,.45); }
-.ui button { appearance: none; border: 0; cursor: pointer; padding: 0 4.6cqw; border-radius: 99px; background: var(--ink); color: var(--lime); font: 700 3.6cqw/1 var(--display); white-space: nowrap; transition: transform 160ms var(--ease-out); }
-.ui button:active { transform: scale(.97); }
-#pmsg { min-height: 3cqw; margin-top: 1cqw; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-.compared .pintro { display: none; }
-.vs { display: grid; grid-template-columns: 1fr auto auto; gap: 2cqw 4cqw; align-items: baseline; font-size: 3.8cqw; }
-.vs .hd { font-family: var(--mono); font-size: 2.6cqw; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
-.vs .v { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; opacity: .6; }
-.vs .v.win { opacity: 1; font-weight: 800; }
-.vs .v.win::before { content: "\25B2 "; font-size: .7em; }
 
 @media (prefers-reduced-motion: reduce) {
   #snd .eq i { animation: none !important; }
-  .tcard, .rec, .rec .disc, .book, #receipt .paper, .ask > * { transition: none !important; animation: none !important; opacity: 1; }
+  .tcard, .rec, .rec .disc, .book, #receipt .paper, #chapter .page, .ask > * { transition: none !important; animation: none !important; opacity: 1; }
   .slide.active.wipe { animation: none; }
   .ln > span, .fade, .bar > i, .stack > i { animation: none !important; transform: none !important; opacity: 1 !important; }
   .bar > i { width: var(--w) !important; }
@@ -328,6 +348,11 @@ body {
   <div id="hint">tap to continue</div>
   <button id="snd" type="button" aria-pressed="true" title="Sound (M)" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound on</span></button>
   <div id="live" class="sr" aria-live="polite"></div>
+  <div id="chapter" hidden role="dialog" aria-modal="true" aria-labelledby="ch-t"><div class="page">
+    <button type="button" class="ch-x" aria-label="Close chapter" onclick="closeChapter()">&times;</button>
+    <div id="chb"></div>
+    <div class="ch-nav"><button type="button" id="ch-prev" onclick="openChapter(chI - 1)">&lsaquo; Previous</button><span id="ch-n"></span><button type="button" id="ch-next" onclick="openChapter(chI + 1)">Next &rsaquo;</button></div>
+  </div></div>
   <div id="receipt" hidden role="dialog" aria-label="Receipt"><div class="slot"><div class="paper"><span id="rc"></span></div></div></div>
 </main>
 <noscript><p style="padding:2rem">Claude Wrapped needs JavaScript to play.</p></noscript>
@@ -850,6 +875,14 @@ function drawPoster(ctx, w, h, t, onScreen) {
       weeks.forEach((v, i) => { if (v) ctx.fillRect(x0 + i * st, y, Math.max(.8, st * (.18 + .72 * Math.sqrt(v / wmax))), 10 * u); }); }
     y += 10 * u + 4.6 * u;
     if (draw) { mono(2.1); ctx.fillStyle = "rgba(12,11,16,.55)"; ctx.textAlign = "center"; ctx.fillText(`ONE BAR PER WEEK · ${W.activeDays} ACTIVE DAYS`, cx, y); ctx.textAlign = "start"; }
+    if (WR.closingLine) {
+      ctx.font = `650 ${3.1 * u}px ${DISPLAY}`;
+      const cl = []; let c2 = "";
+      for (const wd of WR.closingLine.split(" ")) { const tr = c2 ? c2 + " " + wd : wd; if (ctx.measureText(tr).width > x1 - x0 && c2) { cl.push(c2); c2 = wd; } else c2 = tr; }
+      cl.push(c2);
+      y += 3 * u; if (draw) rule(y);
+      cl.slice(0, 3).forEach((l, i) => { y += (i ? 4.2 : 6.4) * u; if (draw) { ctx.font = `650 ${3.1 * u}px ${DISPLAY}`; ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.fillText(l, cx, y); ctx.textAlign = "start"; } });
+    }
     return y + 5 * u;
   };
   const room = h - (onScreen ? 27 * u : 12 * u);
@@ -908,7 +941,7 @@ if (W.firstPrompt) {
       <div class="gap-l"></div>
       <div class="quote" style="font-size:${clamp(10.5 - full.length / 28, 5.4, 10)}cqw"><span class="typed"></span><span class="caret"></span></div>
       <div class="grow"></div>
-      ${F(`Your first prompt of ${isYear ? W.label : "the stretch"}. <b>${int(W.prompts - 1)}</b> more followed.`, 2400, "body")}
+      ${F(`Your first prompt of ${isYear ? W.label : "the stretch"}, and the first of many. How many? You tell us.`, 2400, "body")}
       ${WR.firstPromptNote ? `<div class="gap-s"></div>` + F(esc(WR.firstPromptNote), 2700, "small") : ""}`,
     scene(ctx, w, h, t, s) {
       s.node = s.node || this.el.querySelector(".typed");
@@ -1203,6 +1236,7 @@ if (HO && HO.callsPerPrompt >= 1) {
 }
 
 /* your year as a book */
+const CHAPTERS = BOOK ? BOOK.chapters.slice(-12) : [];
 if (BOOK) add({
   id: "book", bg: C.coral, fg: C.ink, amb: C.coral, dur: 10500,
   html: () => `
@@ -1215,60 +1249,11 @@ if (BOOK) add({
       <div class="by">by you &amp; Claude</div>
     </div></div>
     <div class="grow"></div>
-    <div class="kicker fade" style="--d:900ms">Contents</div>
+    <div class="kicker fade" style="--d:900ms">Contents &middot; tap a chapter to read it</div>
     <div class="gap-s"></div>
-    <div class="toc">${BOOK.chapters.slice(-12).map((c, i) => F(`<span class="mono">${String(i + 1).padStart(2, "0")}</span><span class="toc-t">${esc(c.title)}</span><span class="mono">${mShort(c.month)}</span>`, 1000 + i * 80, "toc-row")).join("")}</div>
+    <div class="toc">${CHAPTERS.map((c, i) => `<button type="button" class="fade toc-row" style="--d:${1000 + i * 80}ms" data-ch="${i}" aria-label="Chapter ${i + 1}: ${esc(c.title)}, ${monthLong(c.month)}"><span class="mono">${String(i + 1).padStart(2, "0")}</span><span class="toc-t">${esc(c.title)}</span><span class="mono">${mShort(c.month)} &rsaquo;</span></button>`).join("")}</div>
     <div class="gap-m"></div>`
 });
-
-/* compare notes with a friend, offline */
-add({
-  id: "party", bg: C.lime, fg: C.ink, amb: C.lime, dur: 0,
-  html: () => `
-    <div class="kicker fade">Compare notes</div>
-    <div class="pintro">
-    <div class="gap-s"></div>
-    <div class="h2">${L("Compare with", 100)}${L("a friend.", 200)}</div>
-    <div class="gap-s"></div>
-    ${F("Send your code, paste theirs. Codes carry headline numbers only: no project names, no prompts.", 400, "small")}
-    ${WR.closingLine ? `<div class="gap-s"></div>` + F(esc(WR.closingLine), 500, "body") : ""}
-    </div>
-    <div class="gap-m"></div>
-    <div class="ui fade" style="--d:600ms">
-      <label class="fine" for="pname">Your name</label>
-      <div class="ui-row"><input id="pname" maxlength="24" placeholder="Your name" autocomplete="off"><button type="button" id="pcopy">Copy my code</button></div>
-      <div class="gap-s"></div>
-      <label class="fine" for="pcode">Friend&rsquo;s code</label>
-      <div class="ui-row"><input id="pcode" placeholder="Paste a CW1 code" autocomplete="off" spellcheck="false"><button type="button" id="pgo">Compare</button></div>
-      <div id="pmsg" class="fine" aria-live="polite"></div>
-    </div>
-    <div class="gap-m"></div>
-    <div id="pvs"></div>`
-});
-const partyCard = name => ({ v: 1, n: (name || "You").slice(0, 24), y: W.label, p: W.prompts, h: Math.round(W.activeHours), d: W.activeDays, s: W.longestStreak,
-  t: W.outputTokens, l: W.linesWritten, c: W.toolCalls, pz: (W.persona || {}).title, rs: REL && REL.status, a: HO && HO.callsPerPrompt, ph: W.peakHour, tt: tools[0] && tools[0].name });
-const encCode = o => "CW1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const decCode = s => JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^CW1\./, "").replace(/-/g, "+").replace(/_/g, "/")))));
-function setupParty() {
-  const el = SLIDES.find(s => s.id === "party"); if (!el) return;
-  const nm = $("#pname"), code = $("#pcode"), msg = $("#pmsg"), out = $("#pvs");
-  nm.value = localStorage.getItem("cw-name") || "";
-  $("#pcopy").onclick = async () => {
-    localStorage.setItem("cw-name", nm.value);
-    const c = encCode(partyCard(nm.value));
-    try { await navigator.clipboard.writeText(c); msg.textContent = "Copied. Send it to a friend who has their own Wrapped."; }
-    catch { msg.textContent = c; }
-  };
-  $("#pgo").onclick = () => {
-    let f; try { f = decCode(code.value); } catch { msg.textContent = "That code didn't read. Ask your friend to copy it again."; return; }
-    const me = partyCard(nm.value || "You"), rows = [["Prompts", "p", int], ["Hours", "h", int], ["Active days", "d", int], ["Longest streak", "s", int], ["Tokens written", "t", compact], ["Lines of code", "l", compact], ["Tool calls", "c", compact], ["Actions per prompt", "a", v => (Math.round(v * 10) / 10).toString()]];
-    out.innerHTML = `<div class="vs"><span class="hd"></span><span class="hd">${esc(me.n)}</span><span class="hd">${esc(f.n || "Friend")}</span>
-      ${rows.map(([lab, k, fm]) => { const a = +me[k] || 0, b = +f[k] || 0; return `<span>${lab}</span><span class="v ${a > b ? "win" : ""}">${a ? fm(a) : "&ndash;"}</span><span class="v ${b > a ? "win" : ""}">${b ? fm(b) : "&ndash;"}</span>`; }).join("")}</div>
-      <div class="gap-s"></div><div class="small">${esc(me.n)}: ${esc(me.pz || "")}${me.rs ? `, ${esc(me.rs).toLowerCase()}` : ""}.<br>${esc(f.n || "Friend")}: ${esc(f.pz || "")}${f.rs ? `, ${esc(String(f.rs)).toLowerCase()}` : ""}.</div>`;
-    msg.textContent = "";
-    el.el.classList.add("compared");
-  };
-}
 
 /* ---------- quiz and receipt mechanics ---------- */
 function askHTML(a) {
@@ -1286,6 +1271,47 @@ function answer(s, i) {
   s.state = {}; s.init && s.init(s.state, s.w, s.h);
   $("#hint").classList.remove("show");
 }
+/* ---------- chapter pages ---------- */
+let cOpen = false, chI = 0, chFrom = null;
+const monthLong = m => new Date(m + "-01T00:00:00").toLocaleDateString("en-US", { month: "long" });
+const genreWord = g => g.toLowerCase().replace(/\bui\b/, "UI").replace(/\bml\b/, "ML");
+function chapterSummary(c, e) {
+  if (c.summary) return esc(c.summary);
+  if (!e) return "";
+  const g = (e.genres || []).filter(Boolean);
+  return `${monthLong(e.month)} ran to <b>${int(e.prompts)}</b> prompts over ${plural(e.activeDays || 0, "active day")}${e.project ? `, most of them on <b>${esc(sideName(e.project))}</b>` : ""}.`
+    + (g.length ? ` Mostly ${genreWord(g[0])}${g[1] ? `, with some ${genreWord(g[1])}` : ""}.` : "")
+    + (e.busiestDay ? ` The busiest day was ${day(e.busiestDay.date)}, with ${plural(e.busiestDay.prompts, "prompt")}.` : "");
+}
+function openChapter(i) {
+  if (!CHAPTERS.length) return;
+  chI = clamp(i, 0, CHAPTERS.length - 1);
+  const c = CHAPTERS[chI], e = (W.eras || []).find(x => x.month === c.month) || {};
+  const stat = (l, v) => `<div><span>${l}</span>${v}</div>`;
+  const li = (a, b) => `<div class="ch-li"><b>${esc(a)}</b><span>${b}</span></div>`;
+  $("#chb").innerHTML = `
+    <div class="ch-k">Chapter ${chI + 1} &middot; ${monthLong(c.month)} ${c.month.slice(0, 4)}</div>
+    <div class="ch-t" id="ch-t">${esc(c.title)}</div>
+    <p class="ch-p">${chapterSummary(c, e)}</p>
+    <div class="ch-rule"></div>
+    <div class="ch-stats">${stat("Prompts", int(e.prompts || 0))}${stat("Hours", int(e.hours || 0))}${stat("Active days", int(e.activeDays || 0))}${stat("Lines written", e.topTool ? compact(e.lines || 0) : "&ndash;")}${stat("Main tool", e.topTool ? esc(e.topTool) : "&ndash;")}${stat("Busiest day", e.busiestDay ? day(e.busiestDay.date) : "&ndash;")}</div>
+    ${(e.projects || []).length ? `<div class="ch-h">Projects</div>${e.projects.map(x => li(sideName(x.name), plural(x.prompts, "prompt"))).join("")}` : ""}
+    ${(e.sessions || []).length ? `<div class="ch-h">Longest sessions</div>${e.sessions.map(x => li(x.title, x.hours + " h")).join("")}` : ""}
+    ${e.topTool ? "" : `<p class="ch-note">Line and tool counts start ${day(W.detailStart)}: Claude Code had already cleaned up older transcripts.</p>`}`;
+  $("#ch-prev").disabled = chI === 0; $("#ch-next").disabled = chI === CHAPTERS.length - 1;
+  $("#ch-n").textContent = `${chI + 1} / ${CHAPTERS.length}`;
+  const pg = $("#chapter .page"); pg.scrollTop = 0;
+  if (!cOpen) { chFrom = document.activeElement; $("#chapter").hidden = false; cOpen = true; paused = true; }
+  pg.style.animation = "none"; void pg.offsetWidth; pg.style.animation = "";
+  $("#chapter .ch-x").focus({ preventScroll: true });
+}
+function closeChapter() {
+  if (!cOpen) return;
+  $("#chapter").hidden = true; cOpen = false; paused = false; stage.classList.remove("is-paused");
+  if (chFrom && chFrom.focus) chFrom.focus({ preventScroll: true });
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ch]"); if (b) { e.stopPropagation(); openChapter(+b.dataset.ch); } });
+
 let rOpen = false;
 function openReceipt(r) {
   const Wd = 38, line = "-".repeat(Wd), G = " ▁▂▃▄▅▆▇█";
@@ -1308,7 +1334,7 @@ function openReceipt(r) {
 function closeReceipt() { $("#receipt").hidden = true; rOpen = false; paused = false; stage.classList.remove("is-paused"); }
 
 const ORDER = ["intro", "first", "prompts", "calendar", "clock", "relationship", "genres", "sessions", "cards", "crate", "tools", "toolkit",
-  "tokens", "reading", "models", "eras", "handoff", "facts", "words", "book", "persona", "party", "summary"];
+  "tokens", "reading", "models", "eras", "handoff", "facts", "words", "book", "persona", "summary"];
 SLIDES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 /* ---------- soundtrack: generated live with Web Audio, nothing is downloaded ---------- */
@@ -1468,7 +1494,7 @@ const Sound = (() => {
 })();
 
 /* how much music each slide gets: 0 pad, 1 arpeggio, 2 beat, 3 everything; quizzes tick quietly */
-const MUSIC_LEVEL = { intro: 0, first: 1, relationship: 1, reading: 1, words: 1, book: 1, party: 1,
+const MUSIC_LEVEL = { intro: 0, first: 1, relationship: 1, reading: 1, words: 1, book: 1,
   prompts: 3, sessions: 3, cards: 3, tokens: 3, handoff: 3, persona: 3, summary: 3 };
 SLIDES.forEach(s => { s.music = MUSIC_LEVEL[s.id] ?? 2; });
 
@@ -1493,7 +1519,6 @@ const els = SLIDES.map((s, i) => {
   return el;
 });
 
-setupParty();
 
 const sndBtn = $("#snd");
 function paintSound() { sndBtn.setAttribute("aria-pressed", Sound.on); sndBtn.querySelector(".lbl").textContent = Sound.on ? "Sound on" : "Sound off"; }
@@ -1540,7 +1565,7 @@ function go(i, ox, oy) {
   s.el.querySelectorAll("[data-count]").forEach(n => { n._v = +n.dataset.count; n.textContent = FMT[n.dataset.fmt](REDUCED ? n._v : 0); });
   $("#ambient").style.setProperty("--amb", s.amb);
   SLIDES.forEach((x, k) => { x.bar.style.width = k < i ? "100%" : "0%"; });
-  $("#hint").classList.toggle("show", s.dur === 0 && !s.el.classList.contains("asking") && !["summary", "party"].includes(s.id));
+  $("#hint").classList.toggle("show", s.dur === 0 && !s.el.classList.contains("asking") && s.id !== "summary");
   $("#hint").textContent = s.id === "intro" ? "" : "tap to continue";
   $("#live").textContent = s.el.querySelector(".content").innerText.replace(/\s+/g, " ").slice(0, 300);
   stage.style.background = s.bg; stage.style.setProperty("--chrome", s.fg);
@@ -1584,11 +1609,12 @@ function savePoster() {
 /* input: tap right to advance, left to go back, hold to pause */
 let downAt = 0, holdTimer = 0, held = false;
 stage.addEventListener("pointerdown", e => {
-  if (rOpen || e.target.closest("button, input, textarea, label, a, select")) return;
+  if (rOpen || cOpen || e.target.closest("button, input, textarea, label, a, select")) return;
   downAt = performance.now(); held = false;
   holdTimer = setTimeout(() => { held = true; paused = true; stage.classList.add("is-paused"); }, 260);
 });
 stage.addEventListener("pointerup", e => {
+  if (cOpen) { if (!e.target.closest("#chapter .page")) closeChapter(); return; }
   if (rOpen) { closeReceipt(); return; }
   if (e.target.closest("button, input, textarea, label, a, select")) return;
   clearTimeout(holdTimer);
@@ -1598,7 +1624,14 @@ stage.addEventListener("pointerup", e => {
 });
 stage.addEventListener("pointerleave", () => { clearTimeout(holdTimer); if (held) { held = false; paused = false; stage.classList.remove("is-paused"); } });
 addEventListener("keydown", e => {
+  if (cOpen) {
+    if (e.key === "Escape") { e.preventDefault(); closeChapter(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); openChapter(chI + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); openChapter(chI - 1); }
+    return;
+  }
   if (rOpen) { if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); closeReceipt(); } return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("button")) return;
   if (e.target.closest && e.target.closest("input, textarea")) return;
   const s_ = SLIDES[cur];
   if (s_ && s_.el.classList.contains("asking") && /^[1-4]$/.test(e.key)) { answer(s_, +e.key - 1); return; }
@@ -1609,7 +1642,7 @@ addEventListener("keydown", e => {
   else if (e.key === "End") go(SLIDES.length - 1);
 });
 addEventListener("resize", () => { const s = SLIDES[cur]; if (s) sizeCanvas(s); });
-document.addEventListener("visibilitychange", () => { Sound.hidden(document.hidden); if (document.hidden) { paused = true; } else if (!held) { paused = false; stage.classList.remove("is-paused"); } });
+document.addEventListener("visibilitychange", () => { Sound.hidden(document.hidden); if (document.hidden) { paused = true; } else if (!held && !cOpen && !rOpen) { paused = false; stage.classList.remove("is-paused"); } });
 
 const startAt = Q.get("slide") ?? location.hash.replace("#", "");
 const startIdx = isNaN(parseInt(startAt)) ? Math.max(0, SLIDES.findIndex(s => s.id === startAt)) : +startAt;
