@@ -96,7 +96,7 @@ body {
 .gap-s { height: 3.2cqw; } .gap-m { height: 6cqw; } .gap-l { height: 10cqw; }
 
 /* line reveal */
-.ln { display: block; overflow: hidden; padding: .04em 0 .14em; margin: -.04em 0 -.14em; }
+.ln { display: block; overflow: hidden; padding: .1em .06em .3em; margin: -.1em -.06em -.16em; }
 .still *, .still *::before { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 .ln > span { display: inline-block; transform: translateY(105%); }
 .active .ln > span { animation: up 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
@@ -109,7 +109,7 @@ body {
 .rows { display: flex; flex-direction: column; gap: 3.4cqw; }
 .row { display: grid; grid-template-columns: 8cqw 1fr auto; align-items: baseline; gap: 2cqw; }
 .row .rk { font-family: var(--mono); font-size: 3.6cqw; opacity: .6; }
-.row .nm { font-weight: 750; font-size: 6cqw; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .nm { font-weight: 750; font-size: 6cqw; line-height: 1.25; padding-bottom: .06em; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .vl { font-family: var(--mono); font-size: 3.4cqw; opacity: .75; }
 .bar { grid-column: 2 / 4; height: 1.1cqw; border-radius: 1cqw; background: currentColor; opacity: .16; position: relative; margin-top: -1.4cqw; }
 .bar > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: currentColor; opacity: 1; }
@@ -119,7 +119,7 @@ body {
 
 /* facts grid */
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 7cqw 6cqw; }
-.fact .n { font-weight: 850; font-size: 11cqw; line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.fact .n { font-weight: 850; font-size: 11cqw; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .fact .t { font-size: 3.6cqw; line-height: 1.3; margin-top: 1.6cqw; font-weight: 550; opacity: .82; }
 
 /* model stack */
@@ -143,6 +143,9 @@ body {
 #hint.show { opacity: .55; }
 #paused { position: absolute; top: 12cqw; right: 5cqw; z-index: 10; font-family: var(--mono); font-size: 2.6cqw; opacity: 0; transition: opacity 200ms; letter-spacing: .12em; }
 .is-paused #paused { opacity: .8; }
+#toast { position: absolute; top: 5.6cqw; left: 50%; transform: translateX(-50%); z-index: 12; pointer-events: none; padding: 1.8cqw 3.6cqw; border-radius: 99px;
+  font: 600 2.6cqw/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; background: rgba(12,11,16,.78); color: var(--paper); opacity: 0; transition: opacity 250ms; }
+#toast.show { opacity: 1; }
 #snd {
   position: absolute; top: 5.4cqw; right: 12.5cqw; z-index: 11; cursor: pointer;
   appearance: none; border: 0; border-radius: 99px; padding: 2.2cqw 2.6cqw; display: flex; align-items: center;
@@ -181,12 +184,14 @@ body {
 .slide.asking .content, .slide.asking canvas.bg, .slide.asking .rcpt { visibility: hidden; }
 .ask > * { opacity: 0; animation: fadeup 700ms var(--ease-out) both; }
 .ask > :nth-child(3) { animation-delay: 120ms; } .ask > :nth-child(5) { animation-delay: 300ms; } .ask > :nth-child(7) { animation-delay: 500ms; }
-.opts { display: flex; flex-direction: column; gap: 2.6cqw; }
+.ask > .grow { flex: 1; min-height: 8cqw; max-height: 40cqw; }
+.ask .h2 { line-height: 1.08; }
+.opts { display: flex; flex-direction: column; gap: 3.4cqw; }
 .opt {
   appearance: none; border: 0; cursor: pointer; text-align: left;
-  display: flex; gap: 4cqw; align-items: center; padding: 4.2cqw 5cqw; border-radius: 3cqw;
+  display: flex; gap: 4cqw; align-items: center; padding: 5cqw 5.4cqw; border-radius: 3cqw;
   background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg);
-  font: 700 5cqw/1.15 var(--display); letter-spacing: -.02em;
+  font: 700 5cqw/1.25 var(--display); letter-spacing: -.02em;
   transition: transform 160ms var(--ease-out), background 160ms;
 }
 .opt:hover { background: color-mix(in srgb, var(--fg) 17%, transparent); }
@@ -235,7 +240,7 @@ body {
 .tc-top .rar { color: var(--rc); }
 .tc-art { margin-top: 3cqw; height: 26cqw; border-radius: 2.5cqw; background: radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--rc) 28%, transparent), transparent 70%), #1c1a23; display: flex; align-items: flex-end; padding: 2.5cqw; color: var(--rc); }
 .tc-art .spark { width: 100%; height: 70%; }
-.tc-name { margin-top: 3.4cqw; font-weight: 850; font-size: 7.4cqw; line-height: .95; letter-spacing: -.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-name { margin-top: 3cqw; font-weight: 850; font-size: 7.4cqw; line-height: 1.2; padding-bottom: .04em; letter-spacing: -.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-hours { font-weight: 900; font-size: 13cqw; letter-spacing: -.05em; line-height: 1; margin-top: 1.4cqw; color: var(--rc); }
 .tc-hours small { font-size: 4cqw; font-weight: 700; color: var(--paper); opacity: .7; letter-spacing: 0; }
 .tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8cqw 4cqw; margin-top: 3.4cqw; }
@@ -246,20 +251,20 @@ body {
 .crate { position: relative; height: 74cqw; margin: auto 0 9cqw; }
 .rec { position: absolute; left: 2cqw; bottom: 0; width: 54cqw; height: 54cqw; transition: transform 800ms var(--ease-out), opacity 600ms; }
 .rec .sleeve { position: absolute; inset: 0; border-radius: 1.4cqw; background: var(--sc); color: var(--st); padding: 5cqw; display: flex; flex-direction: column; z-index: 2; box-shadow: 0 2cqw 6cqw rgba(12,11,16,.3); }
-.rec .sleeve b { font-weight: 900; font-size: 9cqw; line-height: .95; letter-spacing: -.045em; margin-top: auto; overflow-wrap: anywhere; }
+.rec .sleeve b { font-weight: 900; font-size: 9cqw; line-height: 1.05; letter-spacing: -.045em; margin-top: auto; overflow-wrap: anywhere; }
 .rec .sleeve span { font-family: var(--mono); font-size: 2.8cqw; opacity: .7; }
-.rec .disc { position: absolute; top: 2cqw; left: 2cqw; width: 50cqw; height: 50cqw; opacity: 0; border-radius: 50%; z-index: 1; background: radial-gradient(circle, var(--sc) 0 15%, #0c0b10 15.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, #121116 0 .55cqw, #1e1d24 .55cqw 1.1cqw); transition: transform 900ms var(--ease-out); }
+.rec .disc { position: absolute; top: 2cqw; left: 2cqw; width: 50cqw; height: 50cqw; opacity: 0; translate: 0 0; border-radius: 50%; z-index: 1; background: radial-gradient(circle, var(--sc) 0 15%, #0c0b10 15.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, #121116 0 .55cqw, #1e1d24 .55cqw 1.1cqw); transition: translate 900ms var(--ease-out), opacity 300ms; }
 .rec[data-pos="front"] { z-index: 6; }
-.rec[data-pos="front"] .disc { opacity: 1; transform: translateX(22cqw); animation: spin 3s linear infinite; }
+.rec[data-pos="front"] .disc { opacity: 1; translate: 22cqw 0; animation: spin 3s linear infinite; }
 .rec[data-pos="back1"] { transform: translate(3cqw, -4cqw) scale(.96); z-index: 5; }
 .rec[data-pos="back2"] { transform: translate(6cqw, -8cqw) scale(.92); z-index: 4; }
 .rec[data-pos="back3"] { transform: translate(9cqw, -12cqw) scale(.88); z-index: 3; opacity: .8; }
 .rec[data-pos="gone"] { transform: translateY(-80cqw) rotate(-8deg); opacity: 0; z-index: 7; }
 @keyframes spin { from { rotate: 0deg; } to { rotate: 360deg; } }
 
-.kit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8cqw 6cqw; }
+.kit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 7cqw 6cqw; }
 .kit-row { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font-weight: 700; font-size: 4.2cqw; margin-top: 2.8cqw; }
-.kit-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.kit-row > span:first-child { line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
 .kit-row .mono { font-size: 3cqw; opacity: .6; font-weight: 500; }
 
 .eras { display: flex; flex-direction: column; gap: 2cqw; }
@@ -267,7 +272,7 @@ body {
 .era .mono { font-size: 3cqw; opacity: .7; }
 .era-bar { height: 2.2cqw; background: rgba(12,11,16,.13); border-radius: 1cqw; overflow: hidden; }
 .era-bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
-.era-nm { font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.era-nm { font-weight: 750; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .era-nm em { font-style: normal; font-weight: 500; opacity: .6; margin-left: 2cqw; font-size: 3.1cqw; }
 
 .quote { font-weight: 760; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
@@ -278,14 +283,14 @@ body {
 .active .book { animation: bookin 1300ms var(--ease-out) both; animation-delay: 200ms; }
 @keyframes bookin { from { opacity: 0; transform: perspective(160cqw) rotateY(-80deg) rotateX(5deg) translateY(6cqw); } }
 .book .cover { position: absolute; inset: 0; background: var(--ink); color: var(--paper); border-radius: .8cqw 2.4cqw 2.4cqw .8cqw; padding: 5cqw 4.5cqw; display: flex; flex-direction: column; box-shadow: 2cqw 4cqw 9cqw rgba(12,11,16,.45), inset .8cqw 0 0 rgba(255,255,255,.06); }
-.book .bt { font-weight: 850; font-size: 6.6cqw; line-height: .98; letter-spacing: -.035em; margin-top: 4cqw; color: var(--lime); overflow-wrap: anywhere; }
+.book .bt { font-weight: 850; font-size: 6.6cqw; line-height: 1.05; letter-spacing: -.035em; margin-top: 4cqw; color: var(--lime); overflow-wrap: anywhere; }
 .book .bs { font-size: 3.1cqw; margin-top: 2.6cqw; opacity: .75; line-height: 1.3; }
 .book .by { font-family: var(--mono); font-size: 2.5cqw; opacity: .55; }
 .book .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 5cqw; transform-origin: left; transform: rotateY(90deg); background: #1b1921; }
 .toc { display: grid; gap: 1.3cqw; }
 .toc-row { display: grid; grid-template-columns: 6cqw 1fr auto; gap: 3cqw; font-size: 3.4cqw; align-items: baseline; }
 .toc-row .mono { font-size: 2.7cqw; opacity: .65; }
-.toc-t { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-t { font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ui { pointer-events: auto; display: flex; flex-direction: column; gap: 1.4cqw; }
 .ui-row { display: flex; gap: 2cqw; }
@@ -317,6 +322,7 @@ body {
   <div id="bars"></div>
   <div id="brand"><span>Claude Wrapped</span><span id="brand-year"></span></div>
   <div id="paused">PAUSED</div>
+  <div id="toast" aria-live="polite"></div>
   <div id="hint">tap to continue</div>
   <button id="snd" type="button" aria-pressed="true" title="Sound (M)" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound on</span></button>
   <div id="live" class="sr" aria-live="polite"></div>
@@ -466,9 +472,9 @@ add({
     <div class="giant c-lime glow-lime">${L(N(W.activeDays), 100)}</div>
     <div class="h2">${L("days with Claude.", 250)}</div>
     <div class="grow"></div>
-    ${W.longestStreak > 1 ? F(`<div class="kicker">Longest streak</div><div class="h2" style="font-size:7cqw;margin-top:1.5cqw">${W.longestStreak} days in a row</div><div class="small mono" style="margin-top:1cqw">${day(W.streakStart)} &ndash; ${day(W.streakEnd)}</div>`, 2300) : ""}
+    ${W.longestStreak > 1 ? F(`<div class="kicker">Longest streak</div><div class="h2" style="font-size:7cqw;margin-top:2.2cqw">${W.longestStreak} days in a row</div><div class="small mono" style="margin-top:1.8cqw">${day(W.streakStart)} &ndash; ${day(W.streakEnd)}</div>`, 2300) : ""}
     <div class="gap-m"></div>
-    ${W.busiestDay ? F(`<div class="kicker">Biggest day</div><div class="h2" style="font-size:7cqw;margin-top:1.5cqw">${day(W.busiestDay)}: ${plural(W.busiestDayPrompts, "prompt")}</div>`, 2600) : ""}`,
+    ${W.busiestDay ? F(`<div class="kicker">Biggest day</div><div class="h2" style="font-size:7cqw;margin-top:2.2cqw">${day(W.busiestDay)}: ${plural(W.busiestDayPrompts, "prompt")}</div>`, 2600) : ""}`,
   init(s, w, h) {
     // lay every day out once: month rows for long periods, week rows for short ones
     const cells = [], labels = [], x0 = w * .075, gw = w * .85, mid = h * .505;
@@ -530,7 +536,7 @@ add({
     <div class="grow"></div>
     ${F(`Peak hour: <b>${hourLabel(W.peakHour)}</b>. ${pct(W.lateShare)} of your prompts arrived after 10 PM, and <b>${W.peakWeekday}s</b> were your busiest day.`, 2000, "body")}`,
   scene(ctx, w, h, t) {
-    const cx = w / 2, cy = h * .53, r0 = w * .13, R = w * .38, mx = Math.max(1, ...W.hours);
+    const cx = w / 2, cy = h * .555, r0 = w * .12, R = w * .34, mx = Math.max(1, ...W.hours);
     ctx.lineCap = "round";
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
@@ -742,7 +748,7 @@ add({
   html: () => `
     <div class="kicker fade">${W.club ? `Your club: the ${esc(W.club)}` : "Your Claude personality"}</div>
     <div class="gap-s"></div>
-    <div class="h1" style="font-size:${fitSize(PZ.title, 14.5, 16)}cqw">${PZ.title.split(" ").reduce((a, w) => { const l = a[a.length - 1]; if (l && (l + " " + w).length <= 11) a[a.length - 1] = l + " " + w; else a.push(w); return a; }, []).map((ln, i) => L(esc(ln), 150 + i * 120)).join("")}</div>
+    <div class="h1" style="font-size:${fitSize(PZ.title, 12, 16)}cqw">${PZ.title.split(" ").reduce((a, w) => { const l = a[a.length - 1]; if (l && (l + " " + w).length <= 13) a[a.length - 1] = l + " " + w; else a.push(w); return a; }, []).map((ln, i) => L(esc(ln), 150 + i * 120)).join("")}</div>
     <div class="grow"></div>
     ${F(`Your tool mix, compared with a typical one`, 1400, "fine")}
     <div class="gap-s"></div>
@@ -756,7 +762,7 @@ add({
     s.ax = keys.map((k, i) => ({ n: names[i], v: Math.sqrt(vs ? vs[k] || 0 : (W.toolMix[k] || 0) / tot), hit: k === PZ.style }));
   },
   scene(ctx, w, h, t, s) {
-    const cx = w * .5, cy = h * .545, R = w * .25, n = s.ax.length, g = REDUCED ? 1 : easeOut((t - .3) / 1.8);
+    const cx = w * .5, cy = h * .53, R = w * .21, n = s.ax.length, g = REDUCED ? 1 : easeOut((t - .3) / 1.8);
     const rot = REDUCED ? 0 : Math.sin(t * .3) * .05;
     ctx.strokeStyle = "rgba(12,11,16,.18)"; ctx.lineWidth = 1;
     for (let k = 1; k <= 3; k++) {
@@ -953,6 +959,7 @@ if (GEN.length) add({
     <div class="kicker fade">Your top genre</div>
     <div class="gap-s"></div>
     <div class="h1" style="font-size:${fitSize(GEN[0].name, 15, 9)}cqw">${L(esc(GEN[0].name), 120)}</div>
+    <div class="gap-s"></div>
     ${F(`<span class="mono">${pct(GEN[0].share)} of your hours &middot; ${int(GEN[0].hours)} h</span>`, 400, "small")}
     <div class="grow"></div>
     <div class="rows">${GEN.map((g, i) => F(`<div class="row"><span class="rk">0${i + 1}</span><span class="nm">${esc(g.name)}</span><span class="vl">${pct(g.share)}</span>
@@ -1076,7 +1083,7 @@ if (W.linesWritten > 0) {
     html: () => `
       <div class="kicker fade">Claude&rsquo;s reading list</div>
       <div class="gap-s"></div>
-      <div class="h2" style="font-size:7.4cqw">${L(`Claude read ${compact(W.fetches)} pages.`, 100)}${L("Mostly these.", 200)}</div>
+      <div class="h2" style="font-size:6.6cqw">${L(`Claude read ${compact(W.fetches)} pages.`, 100)}${L("Mostly these.", 200)}</div>
       <div class="grow"></div>
       <div class="rows" style="gap:2.4cqw">${RL.map((r, i) => F(`<div class="row"><span class="rk">0${i + 1}</span><span class="nm" style="font-size:4.6cqw">${esc(r.name)}</span><span class="vl">${int(r.count)}</span></div>`, 1300 + i * 110)).join("")}</div>
       <div class="gap-s"></div>
@@ -1084,10 +1091,10 @@ if (W.linesWritten > 0) {
       <div class="gap-s"></div>`,
     init(s, w, h) {
       const r = rng(21), tot = RL.reduce((a, x) => a + Math.sqrt(x.count), 0), avail = w * .85;
-      let x = w * .075; s.b = RL.map((d, i) => { const bw = avail * Math.sqrt(d.count) / tot; const o = { x, bw, bh: h * (.13 + r() * .06), d, i }; x += bw; return o; });
+      let x = w * .075; s.b = RL.map((d, i) => { const bw = avail * Math.sqrt(d.count) / tot; const o = { x, bw, bh: h * (.12 + r() * .05), d, i }; x += bw; return o; });
     },
     scene(ctx, w, h, t, s) {
-      const shelf = h * .53;
+      const shelf = h * .55;
       ctx.fillStyle = C.ink; ctx.fillRect(w * .05, shelf, w * .9, Math.max(2, h * .006));
       s.b.forEach(b => {
         const g = REDUCED ? 1 : easeOut((t - .3 - b.i * .12) / .8), bh = b.bh * g; if (bh < 1) return;
@@ -1315,7 +1322,7 @@ function setupParty() {
 function askHTML(a) {
   return `<div class="ask"><div class="kicker">${a.kicker}</div><div class="gap-m"></div><div class="h2">${a.q}</div><div class="grow"></div>
     <div class="opts">${a.options.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="mono">${i + 1}</span>${o}</button>`).join("")}</div>
-    <div class="gap-s"></div><div class="fine">Pick one to see the answer, or tap past it.</div></div>`;
+    <div class="gap-m"></div><div class="fine">Pick one to see the answer, or tap past it.</div></div>`;
 }
 function answer(s, i) {
   if (!s.el.classList.contains("asking")) return;
@@ -1364,7 +1371,8 @@ const Sound = (() => {
   const STEP = 60 / BPM / 4;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   let ac = null, out, bus, padLP, delay, verb, duckLP, noise, el = null;
-  let on = localStorage.getItem("cw-sound") !== "off", running = false, timer = 0;
+  let on = true; try { on = localStorage.getItem("cw-sound") !== "off"; } catch (_) {}
+  let running = false, timer = 0;
   let step = 0, nextT = 0, level = 0, ducked = false;
 
   function build() {
@@ -1465,8 +1473,10 @@ const Sound = (() => {
   function stop() {
     if (!ac || !running) return;
     running = false;
-    out.gain.setTargetAtTime(0, ac.currentTime, .15);
-    setTimeout(() => { if (!running) { clearInterval(timer); el && el.pause(); ac.suspend(); } }, 600);
+    const t = ac.currentTime;
+    out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + .06);
+    clearInterval(timer); el && el.pause();
+    setTimeout(() => { if (!running) ac.suspend(); }, 120);
   }
   function setLevel(v) {
     level = v;
@@ -1478,9 +1488,10 @@ const Sound = (() => {
     get on() { return on; },
     unlock() { if (on && !running) start(); },
     toggle() {
-      on = !on; localStorage.setItem("cw-sound", on ? "on" : "off");
+      on = !on; try { localStorage.setItem("cw-sound", on ? "on" : "off"); } catch (_) {}
       on ? start() : stop(); return on;
     },
+    set(v) { if (v === on) return; on = v; on ? (ac && start()) : stop(); },
     slide(s, moved) {
       setLevel(s.el.classList.contains("asking") ? "q" : s.music ?? 2);
       if (live() && moved) { const t = ac.currentTime, f = hiss(t, .55, .07, "bandpass", 500, 2); f.frequency.exponentialRampToValueAtTime(5000, t + .5); }
@@ -1536,11 +1547,24 @@ const sndBtn = $("#snd");
 function paintSound() { sndBtn.setAttribute("aria-pressed", Sound.on); sndBtn.querySelector(".lbl").textContent = Sound.on ? "Sound on" : "Sound off"; }
 if (Sound.supported) {
   sndBtn.hidden = false; paintSound();
-  sndBtn.onclick = e => { e.stopPropagation(); Sound.toggle(); paintSound(); };
+  sndBtn.onclick = e => { e.stopPropagation(); Sound.toggle(); paintSound(); toast(Sound.on ? "Sound on" : "Sound off"); sndBtn.blur(); };
 }
 // browsers only allow audio after a tap or key press, so the first one starts the music
 addEventListener("pointerdown", () => Sound.unlock(), { capture: true });
-addEventListener("keydown", e => { if (e.key !== "m" && e.key !== "M") Sound.unlock(); }, { capture: true });
+let toastT = 0;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1300); }
+const isMute = e => e.code === "KeyM" || e.key === "m" || e.key === "M";
+addEventListener("keydown", e => {
+  if (isMute(e) && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.closest && e.target.closest("input, textarea"))) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat) return;
+    Sound.toggle(); paintSound(); toast(Sound.on ? "Sound on" : "Sound off");
+    return;
+  }
+  Sound.unlock();
+}, { capture: true });
+// muting in one tab mutes every open copy of the page
+addEventListener("storage", e => { if (e.key === "cw-sound") { Sound.set(e.newValue !== "off"); paintSound(); } });
 
 function sizeCanvas(s) {
   const r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
@@ -1629,7 +1653,6 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); go(cur + 1); }
   else if (e.key === "ArrowLeft") go(cur - 1);
   else if (e.key === " ") { e.preventDefault(); paused = !paused; stage.classList.toggle("is-paused", paused); }
-  else if (e.key === "m" || e.key === "M") { Sound.toggle(); paintSound(); }
   else if (e.key === "Home") go(0);
   else if (e.key === "End") go(SLIDES.length - 1);
 });
