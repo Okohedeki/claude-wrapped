@@ -47,7 +47,7 @@ settings are respected.
 ### As a Claude Code plugin
 
 ```text
-/plugin marketplace add <owner>/claude-wrapped
+/plugin marketplace add Okohedeki/claude-wrapped
 /plugin install claude-wrapped@claude-wrapped
 ```
 
@@ -61,7 +61,7 @@ Copy `skills/claude-wrapped` into your skills folder.
 macOS / Linux:
 
 ```bash
-git clone https://github.com/<owner>/claude-wrapped.git
+git clone https://github.com/Okohedeki/claude-wrapped.git
 mkdir -p ~/.claude/skills
 cp -r claude-wrapped/skills/claude-wrapped ~/.claude/skills/
 ```
@@ -69,7 +69,7 @@ cp -r claude-wrapped/skills/claude-wrapped ~/.claude/skills/
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/<owner>/claude-wrapped.git
+git clone https://github.com/Okohedeki/claude-wrapped.git
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse claude-wrapped\skills\claude-wrapped "$HOME\.claude\skills\"
 ```
